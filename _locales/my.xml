@@ -535,15 +535,15 @@
     <string name="multidevice_title">စက်ပစ္စည်းပေါင်းစုံ</string>
     <string name="multidevice_same_network_hint">တူညီသော ကွန်ရက်တွင် ရှိရန်လိုအပ်သည်</string>
     <string name="multidevice_this_creates_a_qr_code">၎င်းသည် ပရိုဖိုင်ကို ကူးယူရန် ဒုတိယစက်ပစ္စည်းမှ စကင်ဖတ်နိုင်သည့် QR ကုဒ်တစ်ခုကို ဖန်တီးပေးပါမည်။\n\nမလိုလားအပ်သော ကြည့်ရှုသူ သို့မဟုတ် ကင်မရာများမှ နောက်လာမည့် မျက်နှာပြင်ကို မမြင်နိုင်စေရန် သေချာပါစေ။</string>
-    <string name="multidevice_install_dc_on_other_device">အခြားစက်တွင် ဒယ်လ်တာချတ်ကို ထည့်သွင်းပါ  (https://get.delta.chat)</string>
+    <string name="multidevice_install_dc_on_other_device">အခြားစက်တွင် VoiceModeကို ထည့်သွင်းပါ</string>
     <!-- "I Already Have a Profile / Add as Second Device” should be the same text as defined by the keys onboarding_alternative_logins and multidevice_receiver_title -->
-    <string name="multidevice_tap_scan_on_other_device">ဒယ်လ်တာချတ်ကို ဖွင့်ပါ၊ “ကျွန်ုပ်တွင် ပရိုဖိုင်ရှိပြီးဖြစ်သည် / ဒုတိယစက်အဖြစ် ထည့်မည်” ကိုနှိပ်ပြီး ဤနေရာတွင် ပြထားသော ကုဒ်ကို စကင်ဖတ်ပါ။</string>
+    <string name="multidevice_tap_scan_on_other_device">VoiceModeကို ဖွင့်ပါ၊ “ကျွန်ုပ်တွင် ပရိုဖိုင်ရှိပြီးဖြစ်သည် / ဒုတိယစက်အဖြစ် ထည့်မည်” ကိုနှိပ်ပြီး ဤနေရာတွင် ပြထားသော ကုဒ်ကို စကင်ဖတ်ပါ။</string>
     <!-- Shown inside a "QR code card" with very limited space; please formulate the text as short as possible therefore. The placeholder will be replaced by the profile name eg. "Scan to set up second device for Alice" -->
     <string name="multidevice_qr_subtitle">%1$s အတွက် ဒုတိယစက်ကို စနစ်ထည့်သွင်းရန် စကင်ဖတ်ပါ</string>
     <string name="multidevice_receiver_title">လက်ရှိပရိုဖိုင်ကို အသုံးပြုပါ</string>
-    <string name="multidevice_open_settings_on_other_device">ပထမစက်တွင် ဒယ်လ်တာချတ်ကို ဖွင့်ပါ၊ “ဆက်တင်များ / ဒုတိယစက် ထည့်မည်” သို့ သွားပြီး ထိုနေရာတွင် ပြထားသော ကုဒ်ကို စကင်ဖတ်ပါ။</string>
+    <string name="multidevice_open_settings_on_other_device">ပထမစက်တွင် VoiceModeကို ဖွင့်ပါ၊ “ဆက်တင်များ / ဒုတိယစက် ထည့်မည်” သို့ သွားပြီး ထိုနေရာတွင် ပြထားသော ကုဒ်ကို စကင်ဖတ်ပါ။</string>
     <string name="multidevice_receiver_scanning_ask">အခြားစက်ပစ္စည်းမှ ပရိုဖိုင်ကို ဤစက်ပစ္စည်းသို့ ကူးယူမည်လား?</string>
-    <string name="multidevice_receiver_needs_update">သင် တင်သွင်းလိုသော ပရိုဖိုင်သည် ပိုမိုအသစ်ဖြစ်သော ဒယ်လ်တာချတ် ဗားရှင်းမှ ဖြစ်ပါသည်။\n\nဒုတိယစက်ပစ္စည်း စနစ်ထည့်သွင်းခြင်းကို ဆက်လက်လုပ်ဆောင်ရန်၊ ကျေးဇူးပြု၍ ဤစက်ပစ္စည်းကို နောက်ဆုံးထွက် ဒယ်လ်တာချတ် ဗားရှင်းသို့ အပ်ဒိတ်လုပ်ပါ။</string>
+    <string name="multidevice_receiver_needs_update">သင် တင်သွင်းလိုသော ပရိုဖိုင်သည် ပိုမိုအသစ်ဖြစ်သော VoiceMode ဗားရှင်းမှ ဖြစ်ပါသည်။\n\nဒုတိယစက်ပစ္စည်း စနစ်ထည့်သွင်းခြင်းကို ဆက်လက်လုပ်ဆောင်ရန်၊ ကျေးဇူးပြု၍ ဤစက်ပစ္စည်းကို နောက်ဆုံးထွက် VoiceMode ဗားရှင်းသို့ အပ်ဒိတ်လုပ်ပါ။</string>
     <string name="multidevice_abort">ဒုတိယကိရိယာ စနစ်ထည့်သွင်းခြင်းကို ရပ်တန့်လိုပါသလား?</string>
     <string name="multidevice_abort_will_invalidate_copied_qr">၎င်းသည် ကလစ်ဘုတ် သို့ ကူးယူထားသော QR ကုဒ်ကို ပျက်ပြယ်စေပါမည်။</string>
     <string name="multidevice_transfer_done_devicemsg">ℹ️ ပရိုဖိုင်ကို သင့်ရဲ့ ဒုတိယစက်ကို လွှဲပြောင်းပြီးပါပြီ။</string>
@@ -595,7 +595,7 @@
     <!-- Question shown when group's/channel's QR code is scanned from onboarding screen -->
     <string name="instant_onboarding_confirm_group">အဖွဲ့ကို အတည်ပြုပါသလား?</string>
 
-    <string name="welcome_chat_over_email">အီးမေးလ်မှတစ်ဆင့် ချတ်လုပ်ပါ</string>
+    <string name="welcome_chat_over_email">Talk to your agents</string>
     <string name="scan_invitation_code">ဖိတ်ကြားချက်ကုဒ်ကို စကင်ဖတ်ပါ</string>
     <string name="login_advanced_hint">ဤလော့ဂ်အင်သည် အဆင့်မြင့် အသုံးပြုသူများအတွက်ဖြစ်သည်။\n\nအခြားအက်ပ်တွင် သင်အသုံးပြုနေသောလိပ်စာကို မသုံးပါနှင့်။</string>
     <string name="login_inbox">ဝင်စာ</string>
@@ -991,7 +991,7 @@
     <string name="ImageEditorHud_flip">လှန်ရန်</string>
     <string name="ImageEditorHud_rotate">လှည့်ရန်</string>
 
-    <string name="welcome_desktop">ဒယ်လ်တာချတ်မှ ကြိုဆိုပါသည်</string>
+    <string name="welcome_desktop">Welcome to VoiceMode</string>
     <string name="global_menu_preferences_language_desktop">ဘာသာစကား</string>
     <!-- The "File" menu in desktop apps. For referring to a file or document object (manual.pdf, readme.txt and so on), see the strings "file" or "files" -->
     <string name="global_menu_file_desktop">ဖိုင်</string>

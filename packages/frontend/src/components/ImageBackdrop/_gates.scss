@@ -1,0 +1,48 @@
+// VoiceMode's closed gates, from the Connect dashboard (dashboard.ts .gate):
+// two dark panels meeting at a seam, double inset rules, a faint cross-hatch.
+// Stronger than Connect's: at 0.4/0.2/0.08 they vanished.
+// Drawn in CSS, no image. The element needs position: relative.
+// The seam sits at the WINDOW's centre, where the card centres, not the
+// element's: the account sidebar sits left of it. With the element flush to
+// the window's right edge, that centre is at 100% - 50vw inside it.
+$gate-bg: #11151b;
+$gate-rule: #30363d;
+$gate-hatch: rgba(139, 148, 158, 0.24);
+
+@mixin closed-gates {
+  position: relative;
+  isolation: isolate;
+  background-color: #000;
+  background-image: linear-gradient(
+    to right,
+    $gate-bg calc(100% - 50vw - 1px),
+    $gate-rule calc(100% - 50vw - 1px) calc(100% - 50vw + 1px),
+    $gate-bg calc(100% - 50vw + 1px)
+  );
+
+  &::before,
+  &::after {
+    content: '';
+    position: absolute;
+    top: 20px;
+    bottom: 20px;
+    z-index: -1;
+    pointer-events: none;
+    border: 1px solid rgba($gate-rule, 0.75);
+    outline: 1px solid rgba($gate-rule, 0.4);
+    outline-offset: -17px;
+    padding: 32px;
+    background-clip: content-box;
+    background-image:
+      repeating-linear-gradient(45deg, $gate-hatch 0 1px, transparent 1px 20px),
+      repeating-linear-gradient(-45deg, $gate-hatch 0 1px, transparent 1px 20px);
+  }
+  &::before {
+    left: 20px;
+    right: calc(50vw + 20px);
+  }
+  &::after {
+    left: calc(100% - 50vw + 20px);
+    right: 20px;
+  }
+}

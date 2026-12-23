@@ -9,7 +9,9 @@ import {
   // This is actually used in a JSDoc.
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   type protocol,
+  systemPreferences,
 } from 'electron/main'
+import { shell } from 'electron'
 import { join } from 'path'
 import { avatarInitial } from '@deltachat-desktop/shared/avatarInitial'
 import { appIcon, htmlDistDir } from '../application-constants'
@@ -413,6 +415,12 @@ function openVideoCallWindow<D extends CallDirection>(
   })
   webAppMessagePort.start()
 
+  win.webContents.once('did-finish-load', () => {
+    warnWithoutMicrophone(win, abortController.signal).catch(error =>
+      log.error('could not see whether there is a microphone', error)
+    )
+  })
+
   const host = formatHost(accountId, chatId)
   const query = new URLSearchParams()
   if (!startWithCameraEnabled) {
@@ -625,6 +633,41 @@ function handleCallEnd(
   return { done, onCallAcceptedOnThisDevice }
 }
 
+/**
+ * fm: the page goes on with a call when it has no microphone, and says nothing.
+ * So say it here. A Mac asks once and remembers a refusal: offer the place
+ * where it can be taken back.
+ */
+async function warnWithoutMicrophone(win: BrowserWindow, signal: AbortSignal) {
+  const refused =
+    process.platform === 'darwin' &&
+    !(await systemPreferences.askForMediaAccess('microphone'))
+  if (signal.aborted) {
+    return
+  }
+  const found: boolean = await win.webContents.executeJavaScript(
+    `navigator.mediaDevices.enumerateDevices()
+      .then(all => all.some(device => device.kind === 'audioinput'))`
+  )
+  if (signal.aborted || (found && !refused)) {
+    return
+  }
+  log.warn('a call without a microphone', { refused, found })
+  const { response } = await dialog.showMessageBox(win, {
+    type: 'warning',
+    message: tx(refused ? 'call_requires_mic_permission' : 'call_no_mic'),
+    buttons: refused ? [tx('open_settings'), tx('ok')] : [tx('ok')],
+    defaultId: 0,
+    cancelId: refused ? 1 : 0,
+    signal,
+  })
+  if (refused && response === 0) {
+    await shell.openExternal(
+      'x-apple.systempreferences:com.apple.preference.security?Privacy_Microphone'
+    )
+  }
+}
+
 function getSession() {
   const ses = session.fromPartition('calls-webapp')
 
@@ -669,15 +712,12 @@ function getSession() {
 }
 
 // See https://github.com/deltachat/calls-webapp/pull/20.
-// font-src and unsafe-eval are needed for Eruda (debug) build
-// and should be removed when the "calls" feature goes to production. See
-// https://github.com/deltachat/deltachat-desktop/issues/5547.
+// data: is for its empty video posters.
 const CSP =
   "default-src 'none';\
 style-src 'self' 'unsafe-inline';\
-script-src 'self' 'unsafe-inline' 'unsafe-eval';\
-img-src 'self';\
-font-src data:;\
+script-src 'self' 'unsafe-inline';\
+img-src 'self' data:;\
 media-src 'self'"
 
 async function returnIndexHtmlOrAvatar(request: GlobalRequest) {

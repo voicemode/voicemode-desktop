@@ -22,9 +22,15 @@ import { BaseDeltaChat, yerpc } from '@deltachat/jsonrpc-client'
 
 import type { dialog, webUtils } from 'electron'
 import type { LocaleData } from '@deltachat-desktop/shared/localize.js'
+import type {
+  AgentConnectAction,
+  AgentConnectResult,
+  AgentSetupAction,
+  AgentSetupResult,
+} from '@deltachat-desktop/shared/agentSetup.js'
 import type { getLogger as getLoggerFunction } from '@deltachat-desktop/shared/logger.js'
 import type { setLogHandler as setLogHandlerFunction } from '@deltachat-desktop/shared/logger.js'
-import { appName } from '@deltachat-desktop/shared/constants.js'
+import { appWindowTitle } from '@deltachat-desktop/shared/constants.js'
 import type {
   InvokeChannel,
   SendChannel,
@@ -229,6 +235,25 @@ class ElectronRuntime implements Runtime {
   openMapsWebxdc(accountId: number, chatId?: number, contactId?: number): void {
     ipcBackend.invoke('open-maps-webxdc', accountId, chatId, contactId)
   }
+  guideWebxdc(
+    accountId: number,
+    chatId: number,
+    send: boolean
+  ): Promise<number | null> {
+    return ipcBackend.invoke('guide-webxdc', accountId, chatId, send)
+  }
+  agentSetup(
+    action: AgentSetupAction,
+    voice: boolean
+  ): Promise<AgentSetupResult> {
+    return ipcBackend.invoke('agent-setup', action, voice)
+  }
+  agentConnect(
+    action: AgentConnectAction,
+    name: string
+  ): Promise<AgentConnectResult> {
+    return ipcBackend.invoke('agent-connect', action, name)
+  }
   saveBackgroundImage(
     file: string,
     isDefaultPicture: boolean
@@ -294,7 +319,7 @@ class ElectronRuntime implements Runtime {
     ipcBackend.invoke('notifications.clear', accountId, chatId)
   }
   setBadgeCounter(value: number): void {
-    document.title = `${appName}${value ? ` (${value})` : ''}`
+    document.title = `${appWindowTitle}${value ? ` (${value})` : ''}`
     ipcBackend.invoke('app.setBadgeCountAndTrayIconIndicator', value)
   }
   deleteWebxdcAccountData(accountId: number): Promise<void> {

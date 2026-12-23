@@ -6,6 +6,7 @@ import { useRpcFetch } from './useFetch'
 import useTranslationFunction from './useTranslationFunction'
 
 import type { T } from '@deltachat/jsonrpc-client'
+import { toCoreInvite } from '@deltachat-desktop/shared/fmInvite'
 
 /**
  * If a QR code / URI is pasted to the search field
@@ -44,7 +45,7 @@ export default function useQrSearchResult(
 ): QrSearchResult | null {
   const tx = useTranslationFunction()
 
-  const query = queryStr.trim()
+  const query = toCoreInvite(queryStr.trim()) // fm: a pasted link of ours too
   const [debouncedQuery] = useDebounce(query, DEBOUNCE_MS)
   // Only act on a query that has settled. Comparing the two also makes
   // the result disappear the moment the query changes again.

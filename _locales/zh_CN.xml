@@ -588,15 +588,15 @@
     <string name="multidevice_title">添加第二台设备</string>
     <string name="multidevice_same_network_hint">让两台设备连接相同的 Wi-Fi 或网络</string>
     <string name="multidevice_this_creates_a_qr_code">这将创建一个二维码，第二台设备可以扫描该二维码来复制账号。\n\n请确保没有不必要的观察者或摄像机可以看到以下屏幕。</string>
-    <string name="multidevice_install_dc_on_other_device">在你的其他设备上安装 Delta Chat (https://get.delta.chat)</string>
+    <string name="multidevice_install_dc_on_other_device">在你的其他设备上安装 VoiceMode</string>
     <!-- "I Already Have a Profile / Add as Second Device” should be the same text as defined by the keys onboarding_alternative_logins and multidevice_receiver_title -->
-    <string name="multidevice_tap_scan_on_other_device">启动 Delta Chat，点按“我已有账号/添加为第二台设备”，然后扫描此处显示的二维码</string>
+    <string name="multidevice_tap_scan_on_other_device">启动 VoiceMode，点按“我已有账号/添加为第二台设备”，然后扫描此处显示的二维码</string>
     <!-- Shown inside a "QR code card" with very limited space; please formulate the text as short as possible therefore. The placeholder will be replaced by the profile name eg. "Scan to set up second device for Alice" -->
     <string name="multidevice_qr_subtitle">扫描此处为 %1$s 设置第二台设备</string>
     <string name="multidevice_receiver_title">添加为第二台设备</string>
-    <string name="multidevice_open_settings_on_other_device">在第一台设备上，启动 Delta Chat，转到“设置/添加第二台设备”，然后扫描显示的二维码</string>
+    <string name="multidevice_open_settings_on_other_device">在第一台设备上，启动 VoiceMode，转到“设置/添加第二台设备”，然后扫描显示的二维码</string>
     <string name="multidevice_receiver_scanning_ask">是否将账号从其他设备复制到此设备？</string>
-    <string name="multidevice_receiver_needs_update">您要导入的账号来自较新的 Delta Chat 版本。\n\n要继续设置第二台设备，请更新此设备上的 Delta Chat 到最新版。</string>
+    <string name="multidevice_receiver_needs_update">您要导入的账号来自较新的 VoiceMode 版本。\n\n要继续设置第二台设备，请更新此设备上的 VoiceMode 到最新版。</string>
     <string name="multidevice_abort">中止第二台设备的设置吗？</string>
     <string name="multidevice_abort_will_invalidate_copied_qr">这会让复制到剪贴板的二维码失效。</string>
     <string name="multidevice_transfer_done_devicemsg">ℹ️ 账号已传输到您的第二台设备。</string>
@@ -656,7 +656,7 @@
     <string name="team_name">团队名称</string>
     <string name="create_team_profile">创建团队账号</string>
 
-    <string name="welcome_chat_over_email">安全的去中心化聊天</string>
+    <string name="welcome_chat_over_email">Talk to your agents</string>
     <string name="scan_invitation_code">扫描邀请码</string>
     <string name="login_advanced_hint">此登录适用于高级用户。\n\n请勿使用您在其他应用中已使用的地址。</string>
     <string name="login_inbox">收件箱</string>
@@ -975,7 +975,7 @@
     <string name="devicemsg_self_deleted">您已删除“保存的消息”聊天。\n\nℹ️ 要再次使用“保存的消息”功能，请创建一个与自己的新聊天。</string>
     <!-- %1%s will be replaced by date and time in some human-readable format -->
     <string name="devicemsg_bad_time">⚠️ 设备的日期或时间似乎不准确 （%1$s）。\n\n请调整时钟 ⏰🔧 以确保能够正确接收消息。</string>
-    <string name="devicemsg_update_reminder">⚠️您的 Delta Chat 版本可能过时了。\n\n这可能会在您的聊天对象使用更新的版本时造成问题。并且您缺失了最新功能😳\n请浏览 https://get.delta.chat 或应用商店来获取更新。</string>
+    <string name="devicemsg_update_reminder">⚠️您的 VoiceMode 版本可能过时了。\n\n这可能会在您的聊天对象使用更新的版本时造成问题。并且您缺失了最新功能😳\n请浏览 https://voicemode.dev 或应用商店来获取更新。</string>
 
     <!-- Some options as "Add Second Device" or "Backup" may require the system PIN/Fingerprint/Gesture/Etc. to be entered in a system dialog. This hint is added to the system dialog, below a title as "Add Second Device" or "Backup". -->
     <string name="enter_system_secret_to_continue">解锁以继续</string>
@@ -1071,7 +1071,7 @@
     <string name="ImageEditorHud_flip">翻转</string>
     <string name="ImageEditorHud_rotate">旋转</string>
 
-    <string name="welcome_desktop">欢迎使用 Delta Chat</string>
+    <string name="welcome_desktop">欢迎使用 VoiceMode</string>
     <string name="global_menu_preferences_language_desktop">语言</string>
     <!-- The "File" menu in desktop apps. For referring to a file or document object (manual.pdf, readme.txt and so on), see the strings "file" or "files" -->
     <string name="global_menu_file_desktop">文件</string>
@@ -1090,8 +1090,8 @@
     <string name="delta_chat_homepage">Delta Chat 主页</string>
     <string name="contribute">贡献</string>
     <string name="global_menu_help_report_desktop">报告问题</string>
-    <string name="global_menu_help_about_desktop">关于 Delta Chat</string>
-    <string name="global_menu_file_open_desktop">打开 Delta Chat</string>
+    <string name="global_menu_help_about_desktop">关于 VoiceMode</string>
+    <string name="global_menu_file_open_desktop">打开 VoiceMode</string>
     <string name="global_menu_minimize_to_tray">最小化</string>
     <string name="no_account_selected">选择账号或创建新账号</string>
     <string name="no_chat_selected_suggestion_desktop">选择聊天或创建新聊天</string>
@@ -1111,7 +1111,7 @@
     <string name="message_detail_received_desktop">接收于</string>
     <string name="menu.view.developer.open.log.folder">打开日志文件夹</string>
     <string name="menu.view.developer.open.current.log.file">打开当前日志文件</string>
-    <string name="explain_desktop_minimized_disabled_tray_pref" tools:ignore="TypographyDashes">在 Delta Chat 带 --minimized 参数启动时，无法禁用托盘图标。</string>
+    <string name="explain_desktop_minimized_disabled_tray_pref" tools:ignore="TypographyDashes">在 VoiceMode 带 --minimized 参数启动时，无法禁用托盘图标。</string>
     <string name="show_window">显示窗口</string>
     <string name="data_found_other_installation_message">您无法访问其他 Delta Chat 安装中的配置文件 - 不同安装的数据存储在不同的位置。\n\n要保留现有配置文件：\n1. 立即退出\n2. 打开其他 Delta Chat - 如果需要，请从 %1$s 重新安装\n3. 在“设置/聊天”中备份每个配置文件\n4. 重新启动此版本\n5. 使用“我已有账号”恢复备份\n\n不使用之前的配置文件继续吗？</string>
 

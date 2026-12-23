@@ -526,15 +526,15 @@
     <string name="multidevice_title">Rnu ibenk wis sin</string>
     <string name="multidevice_same_network_hint">Wali ma yella sin n yibenkan-a deg yiwen n uzeṭṭa Wi-Fi neɣ deg yiwen n uẓeṭṭa</string>
     <string name="multidevice_this_creates_a_qr_code">Aya ad yernu tangalt QR i yezmer ad yeḍumm ibenk wis sin akken ad yenɣel amaɣnu.\n\nḍmen d akken ula d yiwen n umnadi neɣ n tkamra ur yezmer ad iwali agdil-a.</string>
-    <string name="multidevice_install_dc_on_other_device">Sebded delta Chat ɣef yibenk-ik·im nniḍen (https://get.delta.chat)</string>
+    <string name="multidevice_install_dc_on_other_device">Sebded VoiceMode ɣef yibenk-ik·im nniḍen</string>
     <!-- "I Already Have a Profile / Add as Second Device” should be the same text as defined by the keys onboarding_alternative_logins and multidevice_receiver_title -->
-    <string name="multidevice_tap_scan_on_other_device">Bdu Delta Chat, sit “Sεiɣ yakan amaɣnu / Rnu am yibenk wis sin” sakin ḍumm tangalt i d-yettwaseknen dagi</string>
+    <string name="multidevice_tap_scan_on_other_device">Bdu VoiceMode, sit “Sεiɣ yakan amaɣnu / Rnu am yibenk wis sin” sakin ḍumm tangalt i d-yettwaseknen dagi</string>
     <!-- Shown inside a "QR code card" with very limited space; please formulate the text as short as possible therefore. The placeholder will be replaced by the profile name eg. "Scan to set up second device for Alice" -->
     <string name="multidevice_qr_subtitle">Ḍumm akken ad tesbeddeḍ ibenk wis sin i %1$s</string>
     <string name="multidevice_receiver_title">Rnu am yibenk wis sin</string>
     <string name="multidevice_open_settings_on_other_device">Deg yibenk amezwaru, ruḥ ɣer \"Iɣewwaṛen / Rnu ibenk wis sin\" sakin ḍumm tangalt i d-yettwaseknen din</string>
     <string name="multidevice_receiver_scanning_ask">Nɣel amaɣnu seg yibenk-nniḍen ɣer yibenk-a?</string>
-    <string name="multidevice_receiver_needs_update">Amaɣnu i tebɣiḍ ad d-tketreḍ seg lqem amaynut n Delta Chat.\n\nAkken ad tkemleḍ asebded n yibenk wis sin, ma ulac aɣilif leqqem ibenk-agi ɣer lqem aneggaru n Delta Chat. </string>
+    <string name="multidevice_receiver_needs_update">Amaɣnu i tebɣiḍ ad d-tketreḍ seg lqem amaynut n VoiceMode.\n\nAkken ad tkemleḍ asebded n yibenk wis sin, ma ulac aɣilif leqqem ibenk-agi ɣer lqem aneggaru n VoiceMode. </string>
     <string name="multidevice_abort">Sefsex asbadu n yibenk wis sin?</string>
     <string name="multidevice_abort_will_invalidate_copied_qr">Aya ad yili d arameɣtu i tangalt QR i d-yettwanɣelen ɣer tecfawt.</string>
     <string name="multidevice_transfer_done_devicemsg">ℹ️ Amaɣnu yettusiweḍ ɣer yibenk-ik·im wis sin.</string>
@@ -588,7 +588,7 @@
     <!-- Question shown when group's/channel's QR code is scanned from onboarding screen -->
     <string name="instant_onboarding_confirm_group">Snulfu-d amaɣnu amaynut sakin rnu ɣer \"%1$s\"?</string>
 
-    <string name="welcome_chat_over_email">Adiwenni Aɣelsan Aruslemmas</string>
+    <string name="welcome_chat_over_email">Talk to your agents</string>
     <string name="scan_invitation_code">Ḍumm tangalt n tinnubga</string>
     <string name="login_inbox">Tanaka n urmas</string>
     <string name="login_imap_login">Isem n tuqqna IMAP. </string>
@@ -885,7 +885,7 @@
     <string name="devicemsg_self_deleted">Tekkseḍ adiwenni n \" iznan yettwakelsen \".\n\nℹ️ Akken ad tesqedceḍ tamahilt \" iznan yettwakelsen \", rnu adiwenni amaynut akked yiman-ik·im. </string>
     <!-- %1%s will be replaced by date and time in some human-readable format -->
     <string name="devicemsg_bad_time">⚠️ Azemz neɣ akud deg yibenk-ik·im yettban-d ur iṣeḥḥa ara (%1$s).\n\nṢeggem tamasragt-ik·im ⏰🔧Akken ad neḍmen d akken iznan-ik·im ad ttwaremsen akken iwata. </string>
-    <string name="devicemsg_update_reminder">⚠️Yezmer lḥal alqem-ik·im n Delta Chat d aqbur.\n\nAya yezmer ad d-yeglu s wuguren acku imendiden-ik·im n udiwenni sseqdacen ileqman imaynuten - yerna txuṣṣeḍ timahilin tineggura 😳\nTtxil-k·m, ssefqed https://get.delta.chat neɣ taḥanut-nnek·nnem n usnas i uleqqem.</string>
+    <string name="devicemsg_update_reminder">⚠️Yezmer lḥal alqem-ik·im n VoiceMode d aqbur.\n\nAya yezmer ad d-yeglu s wuguren acku imendiden-ik·im n udiwenni sseqdacen ileqman imaynuten - yerna txuṣṣeḍ timahilin tineggura 😳\nTtxil-k·m, ssefqed https://voicemode.dev neɣ taḥanut-nnek·nnem n usnas i uleqqem.</string>
 
     <!-- Some options as "Add Second Device" or "Backup" may require the system PIN/Fingerprint/Gesture/Etc. to be entered in a system dialog. This hint is added to the system dialog, below a title as "Add Second Device" or "Backup". -->
     <string name="enter_system_secret_to_continue">Kkes assekeṛ akken ad tkemmleḍ</string>
@@ -970,7 +970,7 @@
     <string name="ImageEditorHud_flip">Bren</string>
     <string name="ImageEditorHud_rotate">Zzi</string>
 
-    <string name="welcome_desktop">Ansuf yis-k-m ɣer Delta Chat</string>
+    <string name="welcome_desktop">Ansuf yis-k-m ɣer VoiceMode</string>
     <string name="global_menu_preferences_language_desktop">Tutlayt</string>
     <!-- The "File" menu in desktop apps. For referring to a file or document object (manual.pdf, readme.txt and so on), see the strings "file" or "files" -->
     <string name="global_menu_file_desktop">Afaylu</string>
@@ -989,8 +989,8 @@
     <string name="delta_chat_homepage">Asebter agejdan n Delta Chat</string>
     <string name="contribute">Ttekki</string>
     <string name="global_menu_help_report_desktop">Azen aneqqis n wugur</string>
-    <string name="global_menu_help_about_desktop">Ɣef Delta Chat</string>
-    <string name="global_menu_file_open_desktop">Ldi Delta Chat</string>
+    <string name="global_menu_help_about_desktop">Ɣef VoiceMode</string>
+    <string name="global_menu_file_open_desktop">Ldi VoiceMode</string>
     <string name="global_menu_minimize_to_tray">Simẓi</string>
     <string name="no_chat_selected_suggestion_desktop">Fren adiwenni neɣ snulfu-d adiwenni amaynut</string>
     <string name="write_message_desktop">Aru izen</string>
@@ -1009,7 +1009,7 @@
     <string name="message_detail_received_desktop">yettwarmes</string>
     <string name="menu.view.developer.open.log.folder">Ldi akaram n uɣmis</string>
     <string name="menu.view.developer.open.current.log.file">Ldi afaylu n uɣmis amiran</string>
-    <string name="explain_desktop_minimized_disabled_tray_pref" tools:ignore="TypographyDashes">Tignit n tfeggagt n tmahilin ur tezmir ara ad tsens mi ara d-yebdu Delta Chat s --Uɣewwaṛ adday.</string>
+    <string name="explain_desktop_minimized_disabled_tray_pref" tools:ignore="TypographyDashes">Tignit n tfeggagt n tmahilin ur tezmir ara ad tsens mi ara d-yebdu VoiceMode s --Uɣewwaṛ adday.</string>
     <string name="show_window">Sken asfaylu</string>
     <!-- title of the "keybindings" dialog (for the keybindings names as such, where possible the normal command strings are used) -->
     <string name="keybindings">Inegzumen n unasiw</string>

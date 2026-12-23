@@ -10,6 +10,7 @@ import useSecureJoin from './useSecureJoin'
 import useTranslationFunction from './useTranslationFunction'
 import { BackendRemote } from '../backend-com'
 import { ReceiveBackupProgressDialog } from '../components/dialogs/SetupMultiDevice'
+import { toCoreInvite } from '@deltachat-desktop/shared/fmInvite'
 import { getLogger } from '@deltachat-desktop/shared/logger'
 
 import type { T } from '@deltachat/jsonrpc-client'
@@ -198,10 +199,11 @@ export default function useProcessQR() {
   return useCallback(
     async (
       accountId: number,
-      url: string,
+      scanned: string,
       scanContext: SCAN_CONTEXT_TYPE,
       callback?: () => void
     ): Promise<void> => {
+      const url = toCoreInvite(scanned) // fm: the core knows Delta's address only
       // Check if given string is a valid Delta Chat URI-Scheme and return
       // parsed object, otherwise show an error to the user
       let qr: T.Qr

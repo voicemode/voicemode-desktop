@@ -1,5 +1,12 @@
 import styles from './styles.module.scss'
-import React, { useCallback, useContext, useId, useMemo } from 'react'
+import React, {
+  useCallback,
+  useContext,
+  useEffect,
+  useId,
+  useMemo,
+  useState,
+} from 'react'
 import { C } from '@deltachat/jsonrpc-client'
 
 import MessageListAndComposer from '../message/MessageListAndComposer'
@@ -9,7 +16,7 @@ import { RecoverableCrashScreen } from '../screens/RecoverableCrashScreen'
 import { Avatar } from '../Avatar'
 import MailingListProfile from '../dialogs/MailingListProfile'
 import { useDesktopSettingsStore } from '../../stores/settings'
-import { BackendRemote } from '../../backend-com'
+import { BackendRemote, onDCEvent } from '../../backend-com'
 import Button from '../Button'
 import Icon, { IconButton } from '../Icon'
 import useDialog from '../../hooks/dialog/useDialog'
@@ -17,7 +24,7 @@ import useOpenViewGroupDialog from '../../hooks/dialog/useOpenViewGroupDialog'
 import useOpenViewProfileDialog from '../../hooks/dialog/useOpenViewProfileDialog'
 import useTranslationFunction from '../../hooks/useTranslationFunction'
 import { selectedAccountId } from '../../ScreenController'
-import { openMapWebxdc } from '../../system-integration/webxdc'
+import { openGuideWebxdc, openMapWebxdc } from '../../system-integration/webxdc'
 import { ScreenContext } from '../../contexts/ScreenContext'
 import MediaView from '../dialogs/MediaView'
 
@@ -365,6 +372,9 @@ function ChatNavButtons({ chat }: { chat: T.FullChat }) {
           size={22}
         />
       )}
+      {runtime.getRuntimeInfo().target === 'electron' && chat.canSend && (
+        <GuideButton chat={chat} />
+      )}
       {/* Calls are only implemented on Electron; Tauri and Browser
         runtimes do not implement `startOutgoingVideoCall`. */}
       {runtime.getRuntimeInfo().target === 'electron' &&
@@ -387,6 +397,86 @@ function ChatNavButtons({ chat }: { chat: T.FullChat }) {
         size={24}
       />
     </div>
+  )
+}
+
+/**
+ * Opens the guide the app carries, an agent's stage. Shown when a member is a
+ * bot, or once the chat has its guide: a chat between people is never offered
+ * one.
+ */
+function GuideButton({ chat }: { chat: T.FullChat }) {
+  const accountId = selectedAccountId()
+  const chatId = chat.id
+  // a string, since the array is a new one each time the chat is read again
+  const memberIds = chat.contactIds
+    .filter(id => id > C.DC_CONTACT_ID_LAST_SPECIAL)
+    .join(',')
+  const [shown, setShown] = useState(false)
+
+  useEffect(() => {
+    let stale = false
+    let shownNow = false
+    let checking = false
+    let again = false
+    const check = async () => {
+      const [guide, members] = await Promise.all([
+        runtime.guideWebxdc(accountId, chatId, false),
+        BackendRemote.rpc.getContactsByIds(
+          accountId,
+          memberIds === '' ? [] : memberIds.split(',').map(Number)
+        ),
+      ])
+      if (!stale) {
+        shownNow = guide !== null || Object.values(members).some(m => m?.isBot)
+        setShown(shownNow)
+      }
+    }
+    // one check at a time: an event that comes during a check
+    // runs one more after it, however many came
+    const checkSoon = () => {
+      if (checking) {
+        again = true
+        return
+      }
+      checking = true
+      check()
+        .catch(err => log.error('guide button: check failed', err))
+        .finally(() => {
+          checking = false
+          if (again && !stale && !shownNow) {
+            again = false
+            checkSoon()
+          }
+        })
+    }
+    setShown(false)
+    checkSoon()
+    // once shown the button stays; only a chat without it looks again
+    const off = onDCEvent(accountId, 'MsgsChanged', event => {
+      if (event.chatId === chatId && !shownNow) {
+        checkSoon()
+      }
+    })
+    return () => {
+      stale = true
+      off()
+    }
+  }, [accountId, chatId, memberIds])
+
+  if (!shown) {
+    return null
+  }
+  return (
+    <IconButton
+      onClick={() => openGuideWebxdc(accountId, chatId)}
+      aria-label='Guide'
+      title='Guide'
+      className={styles.navbarButton}
+      coloring='navbar'
+      icon='signpost'
+      size={22}
+    />
   )
 }
 

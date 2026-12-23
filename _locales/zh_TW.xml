@@ -51,7 +51,7 @@
     <!-- Adjective "smth is muted". used to describe a muted or silenced chat, that e.g. does not make noise or cause notifications -->
     <string name="muted">勿擾</string>
     <string name="ephemeral_messages">自動銷毀訊息</string>
-    <string name="ephemeral_messages_hint">這些設定將會套用在所有使用 Delta Chat 的聊天成員上。但他們依然可以複製、儲存和轉發訊息，或使用其他的電子郵件客戶端。</string>
+    <string name="ephemeral_messages_hint">這些設定將會套用在所有使用 VoiceMode 的聊天成員上。但他們依然可以複製、儲存和轉發訊息，或使用其他的電子郵件客戶端。</string>
     <string name="save">儲存</string>
     <string name="chat">聊天</string>
     <string name="media">多媒體</string>
@@ -320,7 +320,7 @@
     <string name="title_share_location">分享所在地給所有群組成員</string>
     <string name="device_talk">裝置訊息</string>
     <string name="device_talk_subtitle">本機產生的訊息</string>
-    <string name="device_talk_explain">這個聊天室內的訊息是由 Delta Chat 軟體在本地產生的。開發者會在這裡發送軟體更新和使用幫助。</string>
+    <string name="device_talk_explain">這個聊天室內的訊息是由 VoiceMode 軟體在本地產生的。開發者會在這裡發送軟體更新和使用幫助。</string>
     <string name="device_talk_welcome_message2">聯繫我們！\n\n🙌 點擊兩台裝置主螢幕上的「QR碼」。在一台裝置上選擇「掃描二維碼」，然後將其指向另一台裝置\n\n🌍如果不在同一個房間，通過視訊通話掃描或從「掃描QR碼」中分享邀請連結\n\n，然後通過有史以來最大的去中心化網络享受您的信使體驗：電子郵件。與其他流行的應用程式相比，它沒有中央控制或跟蹤，也沒有將您、朋友、同事或家人出售給大型組織。</string>
     <string name="edit_contact">編輯聯絡人</string>
     <!-- Verb "to pin", making something sticky, not a noun or abbreviation for "pin number". -->
@@ -508,15 +508,15 @@
     <string name="multidevice_title">新增另一個裝置</string>
     <string name="multidevice_same_network_hint">確保兩台裝置都連接到同一Wi-Fi或網路</string>
     <string name="multidevice_this_creates_a_qr_code">這將創建一個 QR 碼，第二台裝置可以掃描該 QR 碼以複製該賬戶。</string>
-    <string name="multidevice_install_dc_on_other_device">在您的其他裝置上安裝 Delta Chat (https://get.delta.chat)</string>
+    <string name="multidevice_install_dc_on_other_device">在您的其他裝置上安裝 VoiceMode</string>
     <!-- "I Already Have a Profile / Add as Second Device” should be the same text as defined by the keys onboarding_alternative_logins and multidevice_receiver_title -->
-    <string name="multidevice_tap_scan_on_other_device">啟動 Delta Chat，點擊「我已經有一個賬戶/添加為第二台裝置」並掃描此處顯示的QR碼</string>
+    <string name="multidevice_tap_scan_on_other_device">啟動 VoiceMode，點擊「我已經有一個賬戶/添加為第二台裝置」並掃描此處顯示的QR碼</string>
     <!-- Shown inside a "QR code card" with very limited space; please formulate the text as short as possible therefore. The placeholder will be replaced by the profile name eg. "Scan to set up second device for Alice" -->
     <string name="multidevice_qr_subtitle">掃描以設置第二個裝置%1$s</string>
     <string name="multidevice_receiver_title">新增為第二個裝置</string>
     <string name="multidevice_open_settings_on_other_device">在第一台裝置上，轉到「設定/新增第二台裝置」並掃描那裡顯示的QR碼</string>
     <string name="multidevice_receiver_scanning_ask">將賬戶檔從其他裝置複製到此裝置？</string>
-    <string name="multidevice_receiver_needs_update">您要導入的配置檔來自較新的 Delta Chat 版本。\n\n要繼續設定第二台裝置，請將此裝置更新到最新版本的 Delta Chat。</string>
+    <string name="multidevice_receiver_needs_update">您要導入的配置檔來自較新的 VoiceMode 版本。\n\n要繼續設定第二台裝置，請將此裝置更新到最新版本的 VoiceMode。</string>
     <string name="multidevice_abort">中止設定第二個裝置？</string>
     <string name="multidevice_abort_will_invalidate_copied_qr">這將使複製到剪貼板的 QR 碼失效。</string>
     <string name="multidevice_transfer_done_devicemsg">ℹ️已將賬戶傳輸到您的第二台裝置。</string>
@@ -570,7 +570,7 @@
     <!-- Question shown when group's/channel's QR code is scanned from onboarding screen -->
     <string name="instant_onboarding_confirm_group">您想創建新的個人資料並加入 「%1$s」 聊天群組嗎？</string>
 
-    <string name="welcome_chat_over_email">安全的去中心化聊天</string>
+    <string name="welcome_chat_over_email">Talk to your agents</string>
     <string name="scan_invitation_code">掃描邀請碼</string>
     <string name="login_inbox">收件匣</string>
     <string name="login_imap_login">IMAP 帳號</string>
@@ -866,7 +866,7 @@
     <string name="devicemsg_self_deleted">您刪除了「已保存的訊息」聊天。\n\nℹ️要再次使用「已保存的訊息」功能，請與自己創建新聊天。</string>
     <!-- %1%s will be replaced by date and time in some human-readable format -->
     <string name="devicemsg_bad_time">⚠️ 您裝置上的日期或時間似乎不準確 （%1$s）。\n\n調整您的時鐘⏰🔧以確保您的訊息被正確接收。</string>
-    <string name="devicemsg_update_reminder">⚠️ 您的 Delta Chat 版本可能已過時。\n\n這可能會導致問題，因為您的聊天夥伴使用的是較新的版本 - 而您缺少最新的功能😳\n請訪問 https://get.delta.chat 或您的應用商店以獲取更新。</string>
+    <string name="devicemsg_update_reminder">⚠️ 您的 VoiceMode 版本可能已過時。\n\n這可能會導致問題，因為您的聊天夥伴使用的是較新的版本 - 而您缺少最新的功能😳\n請訪問 https://voicemode.dev 或您的應用商店以獲取更新。</string>
 
     <!-- Some options as "Add Second Device" or "Backup" may require the system PIN/Fingerprint/Gesture/Etc. to be entered in a system dialog. This hint is added to the system dialog, below a title as "Add Second Device" or "Backup". -->
     <string name="enter_system_secret_to_continue">解鎖以繼續</string>
@@ -951,7 +951,7 @@
     <string name="ImageEditorHud_flip">翻轉</string>
     <string name="ImageEditorHud_rotate">旋轉</string>
 
-    <string name="welcome_desktop">歡迎來到 Delta Chat</string>
+    <string name="welcome_desktop">歡迎來到 VoiceMode</string>
     <string name="global_menu_preferences_language_desktop">語言</string>
     <!-- The "File" menu in desktop apps. For referring to a file or document object (manual.pdf, readme.txt and so on), see the strings "file" or "files" -->
     <string name="global_menu_file_desktop">檔案</string>
@@ -970,8 +970,8 @@
     <string name="delta_chat_homepage">Delta Chat 主頁</string>
     <string name="contribute">貢獻</string>
     <string name="global_menu_help_report_desktop">報告問題</string>
-    <string name="global_menu_help_about_desktop">關於 Delta Chat</string>
-    <string name="global_menu_file_open_desktop">開啟 Delta Chat</string>
+    <string name="global_menu_help_about_desktop">關於 VoiceMode</string>
+    <string name="global_menu_file_open_desktop">開啟 VoiceMode</string>
     <string name="global_menu_minimize_to_tray">最小化</string>
     <string name="no_chat_selected_suggestion_desktop">選擇聊天或建立新聊天</string>
     <string name="write_message_desktop">撰寫訊息</string>
@@ -990,7 +990,7 @@
     <string name="message_detail_received_desktop">已收到</string>
     <string name="menu.view.developer.open.log.folder">打開日誌資料夾</string>
     <string name="menu.view.developer.open.current.log.file">打開當前日誌文件</string>
-    <string name="explain_desktop_minimized_disabled_tray_pref" tools:ignore="TypographyDashes">無法禁用托盤圖示，因為 Delta Chat 是使用 --minimized 選項啟動的。</string>
+    <string name="explain_desktop_minimized_disabled_tray_pref" tools:ignore="TypographyDashes">無法禁用托盤圖示，因為 VoiceMode 是使用 --minimized 選項啟動的。</string>
     <string name="show_window">顯示視窗</string>
     <!-- title of the "keybindings" dialog (for the keybindings names as such, where possible the normal command strings are used) -->
     <string name="keybindings">按鍵綁定</string>

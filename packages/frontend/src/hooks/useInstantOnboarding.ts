@@ -9,6 +9,8 @@ import type { T } from '@deltachat/jsonrpc-client'
 import type { WelcomeQrWithUrl } from '../contexts/InstantOnboardingContext'
 import type { AccountQr, LoginQr } from '../backend/qr-types'
 import AlertDialog from '../components/dialogs/AlertDialog'
+import { keepFirstFriend } from '../backend/firstFriend'
+import { startOnOurRelays } from '../backend/ourRelays'
 
 type InstantOnboarding = {
   createInstantAccount: (accountId: number) => Promise<T.FullChat['id'] | null>
@@ -68,8 +70,18 @@ export default function useInstantOnboarding(): InstantOnboarding {
    */
   const createInstantAccount = useCallback(
     async (accountId: number): Promise<T.FullChat['id'] | null> => {
-      // Without a code core picks a chatmail relay on its own.
-      const configurationQR = welcomeQr?.url ?? null
+      // fm: with no relay in a code, core picks from ours. It is not given an
+      // invite's code: it would add the inviter's relays to the list. The
+      // invite is opened below.
+      const kind = welcomeQr?.qr.kind
+      const configurationQR =
+        welcomeQr && (kind === 'account' || kind === 'login')
+          ? welcomeQr.url
+          : null
+      if (configurationQR === null) {
+        await startOnOurRelays(accountId)
+      }
+      await keepFirstFriend(accountId, 'new')
 
       return new Promise((resolve, reject) => {
         // show the configure progress dialog where

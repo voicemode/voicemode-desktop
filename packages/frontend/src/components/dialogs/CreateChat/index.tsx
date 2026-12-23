@@ -46,6 +46,7 @@ import {
 } from '../../../utils/lastUsedPaths'
 import { dirname } from 'path'
 import QrCode from '../QrCode'
+import SetUpAgent from '../SetUpAgent'
 import AlertDialog from '../AlertDialog'
 import { unknownErrorToString } from '@deltachat-desktop/shared/unknownErrorToString'
 
@@ -200,6 +201,9 @@ function CreateChatMain(props: CreateChatMainProps) {
         : []),
       ...(showAddContactQRScan
         ? [CreateChatExtraItemType.ADD_CONTACT_QR_SCAN]
+        : []),
+      ...(showAddContactQRScan && runtime.getRuntimeInfo().agentSetupSupported
+        ? [CreateChatExtraItemType.SET_UP_AGENT]
         : []),
       ...(showAddGroup ? [CreateChatExtraItemType.ADD_GROUP] : []),
       ...(showAddBroadcastList
@@ -508,6 +512,20 @@ function CreateChatMainRow({
           </PseudoListItem>
         )
       }
+      // fm: the plus is where people look for somebody new to talk to
+      case CreateChatExtraItemType.SET_UP_AGENT: {
+        return (
+          <PseudoListItem
+            id='setupagent'
+            cutoff='+'
+            text={tx('agent_setup')}
+            onClick={() => {
+              openDialog(SetUpAgent)
+              onClose()
+            }}
+          />
+        )
+      }
       case CreateChatExtraItemType.ADD_CONTACT: {
         return (
           <PseudoListItemAddContact
@@ -568,6 +586,7 @@ const enum CreateChatExtraItemType {
   // Negative number so that we can differentiate these from
   // contact IDs, which (I assume) are always non-negative.
   ADD_CONTACT_QR_SCAN = -999,
+  SET_UP_AGENT,
   ADD_GROUP,
   ADD_BROADCAST_LIST,
   NEW_EMAIL,

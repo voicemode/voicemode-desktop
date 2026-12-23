@@ -25,6 +25,7 @@ import { MediaPlayerMutexProvider } from './contexts/MediaPlayerMutexContext'
 import { SmallScreenModeMacOSTitleBar } from './components/SmallScreenModeMacOSTitleBar'
 import { NextVoiceMessagePlayerProvider } from './contexts/NextVoiceMessagePlayerContext'
 import { ToastContextProvider } from './contexts/ToastContext'
+import { refreshOurRelays } from './backend/ourRelays'
 
 const log = getLogger('renderer/ScreenController')
 
@@ -93,6 +94,9 @@ export default class ScreenController extends Component {
         BackendRemote.rpc
           .setConfig(accountId, 'disable_idle', null)
           .catch(() => log.error("failed to reset 'disable_idle' config key"))
+        refreshOurRelays(accountId).catch(() =>
+          log.error('failed to refresh our list of relays')
+        )
       }
     })
   }

@@ -624,15 +624,15 @@
     <string name="multidevice_title">הוסף מכשיר שני</string>
     <string name="multidevice_same_network_hint">ודא ששני המכשירים מחוברים לאותה רשת Wi-Fi או לאותה רשת</string>
     <string name="multidevice_this_creates_a_qr_code">פעולה זו יוצרת קוד QR שהמכשיר השני יכול לסרוק כדי להעתיק את הפרופיל.\n\nיש לוודא שאף צופה או מצלמה לא רצויים לא יוכלו לראות את המסך הבא.</string>
-    <string name="multidevice_install_dc_on_other_device">התקן את Delta Chat במכשיר הנוסף שלך (https://get.delta.chat)</string>
+    <string name="multidevice_install_dc_on_other_device">התקן את VoiceMode במכשיר הנוסף שלך</string>
     <!-- "I Already Have a Profile / Add as Second Device” should be the same text as defined by the keys onboarding_alternative_logins and multidevice_receiver_title -->
-    <string name="multidevice_tap_scan_on_other_device">הפעל את Delta Chat, הקש על \"כבר יש לי פרופיל / הוסף כמכשיר שני\" וסרוק את הקוד המוצג כאן</string>
+    <string name="multidevice_tap_scan_on_other_device">הפעל את VoiceMode, הקש על \"כבר יש לי פרופיל / הוסף כמכשיר שני\" וסרוק את הקוד המוצג כאן</string>
     <!-- Shown inside a "QR code card" with very limited space; please formulate the text as short as possible therefore. The placeholder will be replaced by the profile name eg. "Scan to set up second device for Alice" -->
     <string name="multidevice_qr_subtitle">סרוק כדי להגדיר מכשיר שני עבור %1$s</string>
     <string name="multidevice_receiver_title">הוסף כמכשיר שני</string>
-    <string name="multidevice_open_settings_on_other_device">במכשיר הראשון, הפעל את Delta Chat, עבור ל\"הגדרות / הוסף מכשיר שני\" וסרוק את הקוד המוצג שם</string>
+    <string name="multidevice_open_settings_on_other_device">במכשיר הראשון, הפעל את VoiceMode, עבור ל\"הגדרות / הוסף מכשיר שני\" וסרוק את הקוד המוצג שם</string>
     <string name="multidevice_receiver_scanning_ask">להעתיק את הפרופיל מהמכשיר האחר למכשיר זה?</string>
-    <string name="multidevice_receiver_needs_update">הפרופיל שברצונך לייבא הוא מגרסה חדשה יותר של Delta Chat.\n\nכדי להמשיך בהגדרת המכשיר השני, אנא עדכן מכשיר זה לגרסה העדכנית ביותר של Delta Chat.</string>
+    <string name="multidevice_receiver_needs_update">הפרופיל שברצונך לייבא הוא מגרסה חדשה יותר של VoiceMode.\n\nכדי להמשיך בהגדרת המכשיר השני, אנא עדכן מכשיר זה לגרסה העדכנית ביותר של VoiceMode.</string>
     <string name="multidevice_abort">לבטל את הגדרת המכשיר השני?</string>
     <string name="multidevice_abort_will_invalidate_copied_qr">פעולה זו תבטל את תוקפו של קוד ה-QR שהועתק ללוח.</string>
     <string name="multidevice_transfer_done_devicemsg">ℹ️ הפרופיל הועבר למכשיר השני שלך.</string>
@@ -692,7 +692,7 @@
     <string name="team_name">שם הצוות</string>
     <string name="create_team_profile">צור פרופיל צוות</string>
 
-    <string name="welcome_chat_over_email">צ\'אט מבוזר ומאובטח</string>
+    <string name="welcome_chat_over_email">Talk to your agents</string>
     <string name="scan_invitation_code">סרוק את קוד ההזמנה</string>
     <string name="login_advanced_hint">כניסה זו מיועדת למשתמשים מתקדמים.\n\nאין להשתמש בכתובת בה אתה משתמש גם באפליקציה אחרת.</string>
     <string name="login_inbox">תיבת דואר נכנס</string>
@@ -1006,7 +1006,7 @@
     <string name="devicemsg_self_deleted">מחקת את הצ\'אט \"הודעות שמורות\".\n\nℹ️ כדי להשתמש שוב בתכונה \"הודעות שמורות\", צור צ\'אט חדש עם עצמך.</string>
     <!-- %1%s will be replaced by date and time in some human-readable format -->
     <string name="devicemsg_bad_time">⚠️ נראה כי התאריך או השעה במכשיר שלך אינם מדויקים (%1$s).\n\nכוון את השעון שלך ⏰🔧 כדי להבטיח שההודעות שלך יתקבלו כהלכה.</string>
-    <string name="devicemsg_update_reminder">⚠️ ייתכן שגרסת Delta Chat שברשותך אינה מעודכנת.\n\nדבר זה עלול לגרום לבעיות, מכיוון שהשותפים שלך לצ\'אט משתמשים בגרסאות חדשות יותר – ואתה מפספס את התכונות העדכניות ביותר 😳\nאנא בדוק באתר https://get.delta.chat או בחנות האפליקציות שלך אם יש עדכונים.</string>
+    <string name="devicemsg_update_reminder">⚠️ ייתכן שגרסת VoiceMode שברשותך אינה מעודכנת.\n\nדבר זה עלול לגרום לבעיות, מכיוון שהשותפים שלך לצ\'אט משתמשים בגרסאות חדשות יותר – ואתה מפספס את התכונות העדכניות ביותר 😳\nאנא בדוק באתר https://voicemode.dev או בחנות האפליקציות שלך אם יש עדכונים.</string>
 
     <!-- Some options as "Add Second Device" or "Backup" may require the system PIN/Fingerprint/Gesture/Etc. to be entered in a system dialog. This hint is added to the system dialog, below a title as "Add Second Device" or "Backup". -->
     <string name="enter_system_secret_to_continue">הסר את הנעילה כדי להמשיך</string>
@@ -1102,7 +1102,7 @@
     <string name="ImageEditorHud_flip">הפוך</string>
     <string name="ImageEditorHud_rotate">סובב</string>
 
-    <string name="welcome_desktop">ברוכים הבאים ל- Delta Chat</string>
+    <string name="welcome_desktop">ברוכים הבאים ל- VoiceMode</string>
     <string name="global_menu_preferences_language_desktop">שפה</string>
     <!-- The "File" menu in desktop apps. For referring to a file or document object (manual.pdf, readme.txt and so on), see the strings "file" or "files" -->
     <string name="global_menu_file_desktop">קובץ</string>
@@ -1121,8 +1121,8 @@
     <string name="delta_chat_homepage">דף הבית של Delta Chat</string>
     <string name="contribute">תרום</string>
     <string name="global_menu_help_report_desktop">דווח על בעיה</string>
-    <string name="global_menu_help_about_desktop">אודות Delta Chat</string>
-    <string name="global_menu_file_open_desktop">פתח את Delta Chat</string>
+    <string name="global_menu_help_about_desktop">אודות VoiceMode</string>
+    <string name="global_menu_file_open_desktop">פתח את VoiceMode</string>
     <string name="global_menu_minimize_to_tray">צמצם</string>
     <string name="no_account_selected">בחר פרופיל או צור פרופיל חדש</string>
     <string name="no_chat_selected_suggestion_desktop">בחר צ\'אט או צור צ\'אט חדש</string>
@@ -1142,7 +1142,7 @@
     <string name="message_detail_received_desktop">התקבל</string>
     <string name="menu.view.developer.open.log.folder">פתח את תיקיית היומנים</string>
     <string name="menu.view.developer.open.current.log.file">פתח את קובץ היומן הנוכחי</string>
-    <string name="explain_desktop_minimized_disabled_tray_pref" tools:ignore="TypographyDashes">לא ניתן להשבית את סמל מגש המערכת, שכן דלתא צ\'אט הופעל עם האופציה --מצומצם.</string>
+    <string name="explain_desktop_minimized_disabled_tray_pref" tools:ignore="TypographyDashes">לא ניתן להשבית את סמל מגש המערכת, שכן VoiceMode הופעל עם האופציה --מצומצם.</string>
     <string name="show_window">הצג חלון</string>
     <string name="data_found_other_installation_message">לא ניתן לגשת לפרופילים שלך מהתקנה אחרת של Delta Chat – התקנות שונות מאחסנות את הנתונים שלהן במיקומים נפרדים.\n\nכדי לשמור על הפרופילים הקיימים:\n1. צאו מהתוכנה כעת\n2. פתחו את Delta Chat האחר — במידת הצורך, התקינו אותו מחדש מ- %1$s\n3. גבו כל פרופיל תחת \"הגדרות/צ\'אטים\"\n4. הפעל מחדש את הגרסה הזו\n5. שחזרו את הגיבויים באמצעות \"כבר יש לי פרופיל\"\n\nהאם ברצונכם להמשיך ללא הפרופילים הקודמים שלכם?</string>
 

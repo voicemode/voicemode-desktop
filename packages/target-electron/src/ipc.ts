@@ -72,6 +72,13 @@ import { appName } from '@deltachat-desktop/shared/constants.js'
 import DCWebxdc from './deltachat/webxdc.js'
 import { onFrontendReady } from './open_url.js'
 import { onInitialized } from './jsonrpcRemoteInitializedP.js'
+import { AgentConnect } from './agent_connect.js'
+import { AgentSetup, type AgentSetupHost } from './agent_setup.js'
+import { isVoiceModeBuild } from './fm.js'
+import type {
+  AgentConnectAction,
+  AgentSetupAction,
+} from '@deltachat-desktop/shared/agentSetup.js'
 
 const __dirname = dirname(fileURLToPath(import.meta.url))
 
@@ -112,7 +119,7 @@ export function init(
     dialog.showErrorBox(
       'Fatal Error',
       `The ${appName} Module couldn't be loaded.
-  Please check if all dependencies for deltachat-core are installed!
+  Please check if all dependencies for the chat core are installed!
   The Log file is located in this folder: ${getLogsPath()}\n
   ${rpcServerPath}\n
   ${error instanceof Error ? error.message : inspect(error, { depth: null })}`
@@ -209,6 +216,12 @@ export function init(
     ev.returnValue = app.rc
   })
 
+  // fm: Session Kit is tested on Apple silicon alone
+  const agentSetupSupported =
+    isVoiceModeBuild() &&
+    platform() === 'darwin' &&
+    (process.arch === 'arm64' || app.runningUnderARM64Translation)
+
   ipc.on('get-runtime-info', ev => {
     const info: RuntimeInfo = {
       isMac: platform() === 'darwin',
@@ -223,9 +236,33 @@ export function init(
       buildInfo: BuildInfo,
       isContentProtectionSupported:
         platform() === 'darwin' || platform() === 'win32',
+      agentSetupSupported,
     }
     ev.returnValue = info
   })
+
+  const agentHost: AgentSetupHost = {
+    dir: join(getConfigPath(), 'agent-setup'),
+    supported: agentSetupSupported,
+    // Node's own fetch: Chromium's net is shut off (index.ts), and the core's
+    // getHttpResponse may answer with a copy it kept for weeks
+    fetchText: async url => {
+      const answer = await fetch(url, {
+        cache: 'no-store',
+        signal: AbortSignal.timeout(30_000),
+      })
+      if (!answer.ok) throw new Error(`${url}: ${answer.status}`)
+      return answer.text()
+    },
+  }
+  const agentSetup = new AgentSetup(agentHost)
+  ipc.handle('agent-setup', (_ev, action: AgentSetupAction, voice: boolean) =>
+    agentSetup.act(action, voice)
+  )
+  const agentConnect = new AgentConnect(agentHost)
+  ipc.handle('agent-connect', (_ev, action: AgentConnectAction, name: string) =>
+    agentConnect.act(action, name)
+  )
 
   ipc.on('app-get-path', (ev, arg) => {
     ev.returnValue = app.getPath(arg)

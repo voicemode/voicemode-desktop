@@ -1,5 +1,11 @@
 #!/bin/bash
 
+# fm: VoiceMode's help is our own page, static/help/en/help.html
+# (bin/help/check-help.js checks it). This script would put Delta Chat's help
+# back in its place, so it stops here.
+echo "create-local-help.sh: VoiceMode's help is its own; see bin/help/check-help.js" >&2
+exit 1
+
 # update offline help; requires deltachat-pages repository to
 # be at relative path ../deltachat-pages
 set -e

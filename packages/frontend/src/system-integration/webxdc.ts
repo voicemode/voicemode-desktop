@@ -69,6 +69,19 @@ export async function internalOpenWebxdc(
   })
 }
 
+/**
+ * open the chat's guide, the webxdc the app carries;
+ * a chat with none gets the bundled one sent into it first
+ */
+export async function openGuideWebxdc(accountId: number, chatId: number) {
+  const messageId = await runtime.guideWebxdc(accountId, chatId, true)
+  if (messageId === null) {
+    return
+  }
+  const message = await BackendRemote.rpc.getMessage(accountId, messageId)
+  await internalOpenWebxdc(accountId, message)
+}
+
 export async function openMapWebxdc(
   accountId: number,
   chatId?: number,

@@ -5,6 +5,7 @@ import { join } from 'path'
 
 import { getLogger } from '@deltachat-desktop/shared/logger.js'
 import { appx } from './isAppx.js'
+import { isVoiceModeBuild } from './fm.js'
 import { AutostartState } from '@deltachat-desktop/shared/shared-types.js'
 import { appName } from '@deltachat-desktop/shared/constants.js'
 
@@ -32,7 +33,9 @@ function getLinuxAutostartDir(): string {
 function getLinuxAutostartFilePath(): string {
   const packageType = getLinuxPackageType()
   const suffix = packageType !== 'other' ? `-${packageType}` : ''
-  return join(getLinuxAutostartDir(), `deltachat-desktop${suffix}.desktop`)
+  // fm: its own entry; under Delta's name each app would switch the other's off
+  const name = isVoiceModeBuild() ? 'voicemode-desktop' : 'deltachat-desktop'
+  return join(getLinuxAutostartDir(), `${name}${suffix}.desktop`)
 }
 
 // Returns the command for the Exec= key of the autostart desktop entry,

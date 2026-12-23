@@ -4,7 +4,7 @@ import { app, dialog } from 'electron/main'
 import { BuildInfo } from '../get-build-info'
 import { arch, platform } from 'os'
 import { getLogsPath } from '../application-constants'
-import { appName } from '@deltachat-desktop/shared/constants'
+import { appName, supportAddress } from '@deltachat-desktop/shared/constants'
 
 const log = getLogger('DC-RPC')
 
@@ -39,8 +39,7 @@ export class StdioServer {
       if (err.message.endsWith('ENOENT')) {
         dialog.showErrorBox(
           'Fatal Error: Core Library Missing',
-          `The ${appName} Module is missing! This could be due to your antivirus program. Please check the quarantine to restore it and notify the developers about this issue.
-You can reach us on delta@merlinux.eu or on github.com/deltachat/deltachat-desktop/issues.
+          `The ${appName} Module is missing! This could be due to your antivirus program. Please check the quarantine to restore it. If that does not help, write to ${supportAddress}.
 
 The missing module should be located at "${this.cmd_path}".
 
@@ -52,7 +51,7 @@ Error: ${err.message}
       } else {
         dialog.showErrorBox(
           'Fatal Error',
-          `Error with core has been detected, please contact developers: You can reach us on delta@merlinux.eu or on github.com/deltachat/deltachat-desktop/issues .
+          `Error with core has been detected. If it happens again, write to ${supportAddress} and attach the log file.
 
           ${err.name}: ${err.message}
 
@@ -96,12 +95,12 @@ Error: ${err.message}
       if (code !== null) {
         log.info(`child process exited with code ${code}`)
         if (code !== 0) {
-          log.critical('Fatal: The Delta Chat Core exited unexpectedly', code)
+          log.critical('Fatal: the chat core exited unexpectedly', code)
           dialog.showErrorBox(
             'Fatal Error',
             `[Version: ${
               BuildInfo.VERSION
-            } | ${platform()} | ${arch()}]\nThe Delta Chat Core exited unexpectedly with code ${code}\n${errorLog}`
+            } | ${platform()} | ${arch()}]\nThe chat core exited unexpectedly with code ${code}\n${errorLog}`
           )
           app.exit(1)
         }

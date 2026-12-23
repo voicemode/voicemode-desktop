@@ -11,6 +11,12 @@ import {
 import { LocaleData } from '@deltachat-desktop/shared/localize.js'
 import { BaseDeltaChat } from '@deltachat/jsonrpc-client'
 
+import type {
+  AgentConnectAction,
+  AgentConnectResult,
+  AgentSetupAction,
+  AgentSetupResult,
+} from '@deltachat-desktop/shared/agentSetup.js'
 import type { getLogger as getLoggerFunction } from '@deltachat-desktop/shared/logger.js'
 import type { setLogHandler as setLogHandlerFunction } from '@deltachat-desktop/shared/logger.js'
 
@@ -117,6 +123,32 @@ export interface Runtime {
   getAppPath(name: RuntimeAppPath): Promise<string>
   /** @param contactId focus the map on the last location of this contact */
   openMapsWebxdc(accountId: number, chatId?: number, contactId?: number): void
+  /**
+   * The chat's guide: the newest webxdc message whose file is the bundled
+   * guide.xdc. With `send`, a chat with none gets the bundled one sent first.
+   * @returns its message id, or null (always null where no guide is bundled)
+   */
+  guideWebxdc(
+    accountId: number,
+    chatId: number,
+    send: boolean
+  ): Promise<number | null>
+  /**
+   * fm: one step of "Set up your agent" (shared/agentSetup.ts).
+   * @param voice with the voice models, or without
+   */
+  agentSetup(
+    action: AgentSetupAction,
+    voice: boolean
+  ): Promise<AgentSetupResult>
+  /**
+   * fm: one step of connecting to the agent, once Session Kit is here.
+   * @param name for an agent that has to be made first
+   */
+  agentConnect(
+    action: AgentConnectAction,
+    name: string
+  ): Promise<AgentConnectResult>
   /** return value is error (this comes from electron: TODO convert to real error) */
   openPath(path: string): Promise<string>
   getConfigPath(): string // TODO: rename -> this is for app data directory, it should include the scheme - seems to be only used for bg path right now

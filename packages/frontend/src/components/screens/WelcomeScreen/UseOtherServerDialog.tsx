@@ -7,17 +7,12 @@ import useDialog from '../../../hooks/dialog/useDialog'
 import useTranslationFunction from '../../../hooks/useTranslationFunction'
 import { ScreenContext } from '../../../contexts/ScreenContext'
 import { Screens } from '../../../ScreenController'
-import { runtime } from '@deltachat-desktop/runtime-interface'
 
 import styles from './styles.module.scss'
 
 import type { DialogProps } from '../../../contexts/DialogContext'
 import QrCodeScanner from '../../dialogs/QrCodeScanner'
-import Icon from '../../Icon'
 import { SCAN_CONTEXT_TYPE } from '../../../hooks/useProcessQr'
-
-// URL to a list of various chatmail instances
-export const CHATMAIL_INSTANCES_LIST_URL = 'https://chatmail.at/relays'
 
 export default function UseOtherServerDialog({ onClose }: DialogProps) {
   const tx = useTranslationFunction()
@@ -34,11 +29,6 @@ export default function UseOtherServerDialog({ onClose }: DialogProps) {
     openDialog(QrCodeScanner, { scanContext: SCAN_CONTEXT_TYPE.OTHER_SERVER })
   }
 
-  const onShowMoreInstances = () => {
-    runtime.openLink(CHATMAIL_INSTANCES_LIST_URL)
-    onClose()
-  }
-
   return (
     <Dialog onClose={onClose}>
       <DialogHeader
@@ -47,13 +37,7 @@ export default function UseOtherServerDialog({ onClose }: DialogProps) {
       />
       <DialogBody>
         <DialogContent>
-          <Button
-            className={styles.welcomeScreenButton}
-            onClick={onShowMoreInstances}
-          >
-            {tx('instant_onboarding_other_server')}{' '}
-            <Icon icon='open_in_new' className={styles.openExternalIcon} />
-          </Button>
+          {/* fm: no button to Delta's list of servers */}
           <Button
             className={styles.welcomeScreenButton}
             onClick={onClickLogin}

@@ -603,15 +603,15 @@
     <string name="multidevice_title">Engadir segundo dispositivo</string>
     <string name="multidevice_same_network_hint">Comproba que os dous dispositivos estean na mesma Wi-Fi ou rede</string>
     <string name="multidevice_this_creates_a_qr_code">Isto crea un código QR que hai que escanear co segundo dispositivo para copiar o perfil.\n\nComproba que non hai ninguén mirando ou unha cámara que poida ver a seguinte pantalla.</string>
-    <string name="multidevice_install_dc_on_other_device">Instala Delta Chat no teu outro dispositivo (https://get.delta.chat)</string>
+    <string name="multidevice_install_dc_on_other_device">Instala VoiceMode no teu outro dispositivo</string>
     <!-- "I Already Have a Profile / Add as Second Device” should be the same text as defined by the keys onboarding_alternative_logins and multidevice_receiver_title -->
-    <string name="multidevice_tap_scan_on_other_device">Inicia Delta Chat, preme en \"Xa teño un perfil / Engadir como segundo dispositivo\" e escanea este código</string>
+    <string name="multidevice_tap_scan_on_other_device">Inicia VoiceMode, preme en \"Xa teño un perfil / Engadir como segundo dispositivo\" e escanea este código</string>
     <!-- Shown inside a "QR code card" with very limited space; please formulate the text as short as possible therefore. The placeholder will be replaced by the profile name eg. "Scan to set up second device for Alice" -->
     <string name="multidevice_qr_subtitle">Escanea para configurar un segundo dispositivo para %1$s</string>
     <string name="multidevice_receiver_title">Engadir como segundo dispositivo</string>
     <string name="multidevice_open_settings_on_other_device">No primeiro dispositivo, vai a \"Axustes / Engadir segundo dispositivo\" e escanea o código que alí se mostra</string>
     <string name="multidevice_receiver_scanning_ask">Copiar neste dispositivo o perfil do outro dispositivo?</string>
-    <string name="multidevice_receiver_needs_update">O perfil que queres importar procede dunha versión máis recente de Delta Chat.\n\nPara configurar o segundo dispositivo actualiza este dispositivo á última versión de Delta Chat.</string>
+    <string name="multidevice_receiver_needs_update">O perfil que queres importar procede dunha versión máis recente de VoiceMode.\n\nPara configurar o segundo dispositivo actualiza este dispositivo á última versión de VoiceMode.</string>
     <string name="multidevice_abort">Desbotar a configuración dun segundo dispositivo?</string>
     <string name="multidevice_abort_will_invalidate_copied_qr">Isto invalidará o código QR copiado ao portapapeis.</string>
     <string name="multidevice_transfer_done_devicemsg">ℹ️ Perfil transferido ao teu segundo dispositivo.</string>
@@ -671,7 +671,7 @@
     <string name="team_name">Nome do equipo</string>
     <string name="create_team_profile">Crear perfil do equipo</string>
 
-    <string name="welcome_chat_over_email">Conversas Seguras e Descentralizadas</string>
+    <string name="welcome_chat_over_email">Talk to your agents</string>
     <string name="scan_invitation_code">Escanear código de convite</string>
     <string name="login_advanced_hint">Este inicio de sesión é para persoas usuarias avanzadas.\n\nNon empregues un enderezo que esteas a usar noutra aplicación.</string>
     <string name="login_inbox">Entrada</string>
@@ -985,7 +985,7 @@
     <string name="devicemsg_self_deleted">Eliminaches o chat \"Mensaxes gardadas\".\n\nℹ️ Para usar \"Mensaxes gardadas\" de novo, crea un novo chat contigo mesmo.</string>
     <!-- %1%s will be replaced by date and time in some human-readable format -->
     <string name="devicemsg_bad_time">⚠️ A hora ou data no teu dispositivo poderían ser incorrectas (%1$s).\n\nAxusta o reloxio ⏰🔧 para asegurar que as túas mensaxes son recibidas correctamente.</string>
-    <string name="devicemsg_update_reminder">⚠️ A túa versión de Delta Chat podería estar desactualizada.\n\nEsto podería causar problemas porque os teus correspondentes utilizan versións máis novas - e ademáis non tes as últimas características 😳\nVai a https://get.delta.chat ou tenda de aplicacións para máis detalles.</string>
+    <string name="devicemsg_update_reminder">⚠️ A túa versión de VoiceMode podería estar desactualizada.\n\nEsto podería causar problemas porque os teus correspondentes utilizan versións máis novas - e ademáis non tes as últimas características 😳\nVai a https://voicemode.dev ou tenda de aplicacións para máis detalles.</string>
 
     <!-- Some options as "Add Second Device" or "Backup" may require the system PIN/Fingerprint/Gesture/Etc. to be entered in a system dialog. This hint is added to the system dialog, below a title as "Add Second Device" or "Backup". -->
     <string name="enter_system_secret_to_continue">Desbloquea para continuar.</string>
@@ -1081,7 +1081,7 @@
     <string name="ImageEditorHud_flip">Voltear</string>
     <string name="ImageEditorHud_rotate">Rotar</string>
 
-    <string name="welcome_desktop">Benvida a Delta Chat</string>
+    <string name="welcome_desktop">Benvida a VoiceMode</string>
     <string name="global_menu_preferences_language_desktop">Idioma</string>
     <!-- The "File" menu in desktop apps. For referring to a file or document object (manual.pdf, readme.txt and so on), see the strings "file" or "files" -->
     <string name="global_menu_file_desktop">Ficheiro</string>
@@ -1100,8 +1100,8 @@
     <string name="delta_chat_homepage">Páxina principal do Delta Chat</string>
     <string name="contribute">Contribuír</string>
     <string name="global_menu_help_report_desktop">Informar dun fallo</string>
-    <string name="global_menu_help_about_desktop">Sobre Delta Chat</string>
-    <string name="global_menu_file_open_desktop">Abrir Delta Chat</string>
+    <string name="global_menu_help_about_desktop">Sobre VoiceMode</string>
+    <string name="global_menu_file_open_desktop">Abrir VoiceMode</string>
     <string name="global_menu_minimize_to_tray">Minimizar</string>
     <string name="no_account_selected">Escolla un perfil ou cree un novo perfil</string>
     <string name="no_chat_selected_suggestion_desktop">Escolle unha conversa ou crea unha nova</string>
@@ -1121,7 +1121,7 @@
     <string name="message_detail_received_desktop">Recibido</string>
     <string name="menu.view.developer.open.log.folder">Abrir cartafol do rexistro</string>
     <string name="menu.view.developer.open.current.log.file">Abrir ficheiro actual do rexistro</string>
-    <string name="explain_desktop_minimized_disabled_tray_pref" tools:ignore="TypographyDashes">A icona da bandexa do sistema non se pode desactivar porque Delta Chat iniciouse coa opción --minimized.</string>
+    <string name="explain_desktop_minimized_disabled_tray_pref" tools:ignore="TypographyDashes">A icona da bandexa do sistema non se pode desactivar porque VoiceMode iniciouse coa opción --minimized.</string>
     <string name="show_window">Mostrar xanela</string>
     <string name="data_found_other_installation_message">Os teus perfís doutra instalación de Delta Chat non son accesibles; as diferentes instalacións almacenan os seus datos en lugares separados.\n\nPara manter os perfís existentes:\n1. Sae agora.\n2. Abre o outro Delta Chat; se é necesario, reinstálao dende %1$s.\n3. Fai unha copia de seguridade de cada perfil en \"Configuración/Conversas\".\n4. Reinicia esta versión.\n5. Restaura as copias de seguridade usando \"Xa teño un perfil\".\n\nQueres continuar sen os teus perfís anteriores?</string>
 

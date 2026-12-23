@@ -51,7 +51,7 @@
     <!-- Adjective "smth is muted". used to describe a muted or silenced chat, that e.g. does not make noise or cause notifications -->
     <string name="muted">بؽ دونگ</string>
     <string name="ephemeral_messages">پیوما بؽڌارکۊنی</string>
-    <string name="ephemeral_messages_hint">یو ری پوی منتورا ای گوفت وو لوفت، ٱر دلتا چت ن و کار بگرن ائمال ابۊ. ولی هنی ترن پیوما ن لف گیری، زفت وو فوروارد کونن.</string>
+    <string name="ephemeral_messages_hint">یو ری پوی منتورا ای گوفت وو لوفت، ٱر VoiceMode ن و کار بگرن ائمال ابۊ. ولی هنی ترن پیوما ن لف گیری، زفت وو فوروارد کونن.</string>
     <string name="save">زفت کردن</string>
     <string name="chat">گوفت وو لوفت</string>
     <string name="media">وارسگر</string>
@@ -422,8 +422,8 @@
     <string name="global_menu_edit_cut_desktop">جا گورو</string>
     <string name="global_menu_edit_copy_desktop">لف گیری</string>
     <string name="global_menu_edit_paste_desktop">جا وندن</string>
-    <string name="global_menu_help_about_desktop">زبار دلتا چت</string>
-    <string name="global_menu_file_open_desktop">گۊشیڌن دلتا چت</string>
+    <string name="global_menu_help_about_desktop">زبار VoiceMode</string>
+    <string name="global_menu_file_open_desktop">گۊشیڌن VoiceMode</string>
     <string name="delete_message_desktop">پاک کردن پیوم</string>
     <string name="remove_desktop">پاک کردن</string>
     <string name="save_desktop">زفت</string>

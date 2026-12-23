@@ -8,7 +8,6 @@ import { onDownload } from '../message/messageFunctions'
 import { runtime } from '@deltachat-desktop/runtime-interface'
 
 import { getLogger } from '@deltachat-desktop/shared/logger'
-import { gitHubIssuesUrl } from '@deltachat-desktop/shared/constants'
 import { useInitEffect } from '../helpers/hooks'
 import { BackendRemote, onDCEvent, Type } from '../../backend-com'
 import { selectedAccountId } from '../../ScreenController'
@@ -185,12 +184,6 @@ export default function FullscreenMedia(props: Props & DialogProps) {
       <div>
         <p>Error: Unknown mimeType for {runtime.transformBlobURL(file)}</p>
         <p>mimeType is "{fileMime}"</p>
-        <p>
-          Please report this bug on{' '}
-          <a href='#' onClick={() => runtime.openLink(gitHubIssuesUrl)}>
-            github
-          </a>
-        </p>
       </div>
     )
     log.warn('Unknown mime type', { file, fileMime })
@@ -201,12 +194,6 @@ export default function FullscreenMedia(props: Props & DialogProps) {
         <p>
           Error: Desktop issue: Unknown media type for{' '}
           {runtime.transformBlobURL(file)} (mimetype: {fileMime})
-        </p>
-        <p>
-          Please report this bug on{' '}
-          <a href='#' onClick={() => runtime.openLink(gitHubIssuesUrl)}>
-            github
-          </a>
         </p>
       </div>
     )

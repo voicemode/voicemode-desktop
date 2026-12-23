@@ -67,6 +67,12 @@ export default function About({ onClose }: DialogProps) {
               )}
             </div>
             <div>
+              {/* fm: the notice our build owes Delta Chat, and its licence */}
+              <small>
+                Based on Delta Chat, © merlinux GmbH and contributors, under the
+                GNU General Public License 3.0 or later
+              </small>
+              <br />
               <ClickableLink href={'https://delta.chat'}>
                 {'https://delta.chat'}
               </ClickableLink>

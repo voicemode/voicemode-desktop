@@ -8,6 +8,7 @@ import { BrowserWindow } from 'electron/main'
 import rc from './rc.js'
 import contextMenu from './electron-context-menu.js'
 import { appx, initIsWindowsStorePackageVar } from './isAppx.js'
+import { isVoiceModeBuild } from './fm.js'
 import { getHelpMenu } from './help_menu.js'
 import { initialisePowerMonitor } from './resume_from_sleep.js'
 
@@ -196,7 +197,7 @@ Promise.all([
       `[Version: ${BuildInfo.VERSION} | ${platform()} | ${arch()}]]
 ${error}
 
-Also make sure you are not trying to run multiple instances of deltachat.`
+Also make sure you are not trying to run multiple instances of ${appName}.`
     )
     process.exit(1)
   })
@@ -221,7 +222,8 @@ async function onReady([_appReady, _loadedState, _appx, _webxdc_cleanup]: [
   // Warn users if data exists from a different installation variant
   // (e.g. Mac App Store vs DMG, or Windows Store APPX vs Setup.exe),
   // but only when there are no accounts yet in the current location.
-  if (!(await accountsPathExistsP)) {
+  // fm: never in VoiceMode: those other locations are Delta Chat's own
+  if (!isVoiceModeBuild() && !(await accountsPathExistsP)) {
     let otherStoreName = 'App Store'
     let otherAccountsPath: string | undefined
 

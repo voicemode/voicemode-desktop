@@ -3,7 +3,7 @@ import React, { PropsWithChildren } from 'react'
 import { runtime } from '@deltachat-desktop/runtime-interface'
 import { getLogger } from '@deltachat-desktop/shared/logger'
 import { DialogContext } from '../../contexts/DialogContext'
-import { appName } from '@deltachat-desktop/shared/constants'
+import { appName, supportAddress } from '@deltachat-desktop/shared/constants'
 
 const log = getLogger('renderer/react-crashhandler')
 
@@ -66,19 +66,8 @@ export class RecoverableCrashScreen extends React.Component<
           {this.props.reset_on_change_key}:{this.state.timestamp}
           <h1>Ooops something crashed</h1>
           <h2>
-            Please restart {appName}, if this problem persists please notify the
-            developers on github issues (
-            <a
-              href='#'
-              onClick={_ =>
-                runtime.openLink(
-                  'https://github.com/deltachat/deltachat-desktop/issues'
-                )
-              }
-            >
-              github.com/deltachat/deltachat-desktop/issues
-            </a>
-            )
+            Please restart {appName}. If this happens again, write to{' '}
+            {supportAddress} and attach the log file.
           </h2>
           <p>
             <button type='button' onClick={_ => runtime.reloadWebContent()}>

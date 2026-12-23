@@ -49,6 +49,7 @@ export type IconName =
   | 'reaction'
   | 'sell'
   | 'settings'
+  | 'signpost'
   | 'swap_vert'
   | 'swap_hor'
   | 'trash'

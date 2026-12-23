@@ -6,7 +6,6 @@ import {
 } from '../../stores/settings'
 import { SendBackupDialog } from '../dialogs/SetupMultiDevice'
 import { runtime } from '@deltachat-desktop/runtime-interface'
-import { donationUrl } from '@deltachat-desktop/shared/constants'
 import SettingsIconButton from './SettingsIconButton'
 import ConnectivityButton from './ConnectivityButton'
 import ChatsAndMedia from './ChatsAndMedia'
@@ -17,6 +16,7 @@ import Advanced from './Advanced'
 import Profile from './Profile'
 import Dialog, { DialogBody, DialogHeader } from '../Dialog'
 import EditProfileDialog from '../dialogs/EditProfileDialog'
+import SetUpAgent from '../dialogs/SetUpAgent'
 import SettingsSeparator, { SettingsEndSeparator } from './SettingsSeparator'
 import useDialog from '../../hooks/dialog/useDialog'
 import useTranslationFunction from '../../hooks/useTranslationFunction'
@@ -106,6 +106,19 @@ export default function Settings({ onClose }: DialogProps) {
         >
           {tx('multidevice_title')}
         </SettingsIconButton>
+        {/* fm: Session Kit has install steps for the Mac alone */}
+        {runtime.getRuntimeInfo().isMac && (
+          <SettingsIconButton
+            icon='phone'
+            onClick={() => {
+              openDialog(SetUpAgent)
+              onClose()
+            }}
+            dataTestid='open-agent-setup'
+          >
+            {tx('agent_setup')}
+          </SettingsIconButton>
+        )}
         <ConnectivityButton />
         <SettingsIconButton
           icon='code-tags'
@@ -115,15 +128,7 @@ export default function Settings({ onClose }: DialogProps) {
           {tx('menu_advanced')}
         </SettingsIconButton>
         <SettingsSeparator />
-        {!runtime.getRuntimeInfo().isMac && (
-          <SettingsIconButton
-            icon='favorite'
-            onClick={() => runtime.openLink(donationUrl)}
-            isLink
-          >
-            {tx('donate')}
-          </SettingsIconButton>
-        )}
+        {/* fm: upstream's row for giving it money is left out */}
         <SettingsIconButton
           icon='question_mark'
           onClick={() => runtime.openHelpWindow()}

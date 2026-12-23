@@ -640,13 +640,13 @@
     <string name="multidevice_title">Żid it-tieni tagħmir</string>
     <string name="multidevice_same_network_hint">Ara li ż-żewġ tagħmir imqabbda mal-istess Wi-Fi jew netwerk</string>
     <string name="multidevice_this_creates_a_qr_code">Dil-ħaġa toħloq kodiċi QR li tista\' tiftħu mit-tieni tagħmir biex tikkopja l-profil.\n\nAra li ma jkun hemm ħadd mhux mixtieq u lanqas xi kamera fil-qrib li jistgħu jaraw il-paġna li jmiss.</string>
-    <string name="multidevice_install_dc_on_other_device">Installa Delta Chat fuq it-tagħmir l-ieħor (https://get.delta.chat)</string>
+    <string name="multidevice_install_dc_on_other_device">Installa VoiceMode fuq it-tagħmir l-ieħor</string>
     <!-- "I Already Have a Profile / Add as Second Device” should be the same text as defined by the keys onboarding_alternative_logins and multidevice_receiver_title -->
-    <string name="multidevice_tap_scan_on_other_device">Iftaħ Delta Chat, agħfas fuq \"Diġà għandi profil / Żid bħata t-tieni tagħmir\" u aqra l-kodiċi li qed nuruk hawn taħt</string>
+    <string name="multidevice_tap_scan_on_other_device">Iftaħ VoiceMode, agħfas fuq \"Diġà għandi profil / Żid bħata t-tieni tagħmir\" u aqra l-kodiċi li qed nuruk hawn taħt</string>
     <!-- Shown inside a "QR code card" with very limited space; please formulate the text as short as possible therefore. The placeholder will be replaced by the profile name eg. "Scan to set up second device for Alice" -->
     <string name="multidevice_qr_subtitle">Aqra l-kodiċi QR biex tħejji t-tieni tagħmir għal %1$s</string>
     <string name="multidevice_receiver_title">Żid bħala t-tieni tagħmir</string>
-    <string name="multidevice_open_settings_on_other_device">Iftaħ Delta Chat, żur \"Għażliet / Żid it-tieni tagħmir\" u aqra l-kodiċi li qed nuruk hawn taħt mill-ewwel tagħmir</string>
+    <string name="multidevice_open_settings_on_other_device">Iftaħ VoiceMode, żur \"Għażliet / Żid it-tieni tagħmir\" u aqra l-kodiċi li qed nuruk hawn taħt mill-ewwel tagħmir</string>
     <string name="login_smtp_login">L-isem tal-utent tal-SMTP</string>
     <string name="login_smtp_password">Il-password tal-SMTP</string>
     <string name="login_smtp_server">Is-server tal-SMTP</string>
@@ -745,7 +745,7 @@
     <string name="ImageEditorHud_flip">Aqleb ta\' taħt fuq</string>
     <string name="ImageEditorHud_rotate">Dawwar</string>
 
-    <string name="welcome_desktop">Merħba f\'Delta Chat</string>
+    <string name="welcome_desktop">Merħba f\'VoiceMode</string>
     <string name="global_menu_preferences_language_desktop">Ilsien</string>
     <!-- The "File" menu in desktop apps. For referring to a file or document object (manual.pdf, readme.txt and so on), see the strings "file" or "files" -->
     <string name="global_menu_file_desktop">Fajl</string>
@@ -764,8 +764,8 @@
     <string name="delta_chat_homepage">Paġna ewlenija ta\' Delta Chat</string>
     <string name="contribute">Agħti sehmek</string>
     <string name="global_menu_help_report_desktop">Għarrafna bi problema</string>
-    <string name="global_menu_help_about_desktop">Dwar Delta Chat</string>
-    <string name="global_menu_file_open_desktop">Iftaħ Delta Chat</string>
+    <string name="global_menu_help_about_desktop">Dwar VoiceMode</string>
+    <string name="global_menu_file_open_desktop">Iftaħ VoiceMode</string>
     <string name="global_menu_minimize_to_tray">Ċekken</string>
     <string name="no_account_selected">Agħżel profil jew oħloq profil ġdid</string>
     <string name="no_chat_selected_suggestion_desktop">Agħżel taħdita jew oħloq taħdita ġdida</string>
@@ -785,7 +785,7 @@
     <string name="message_detail_received_desktop">Miksub</string>
     <string name="menu.view.developer.open.log.folder">Iftaħ il-fowlder tar-reġistri</string>
     <string name="menu.view.developer.open.current.log.file">Iftaħ il-fajl tar-reġistri</string>
-    <string name="explain_desktop_minimized_disabled_tray_pref" tools:ignore="TypographyDashes">Ma tistax tneħħi l-ikona ta\' qiegħ l-iskrin għax ftaħt Delta Chat bl-għażla --minimized.</string>
+    <string name="explain_desktop_minimized_disabled_tray_pref" tools:ignore="TypographyDashes">Ma tistax tneħħi l-ikona ta\' qiegħ l-iskrin għax ftaħt VoiceMode bl-għażla --minimized.</string>
     <string name="show_window">Uri t-tieqa</string>
     <string name="data_found_other_installation_message">Ma tistax tuża l-profili tiegħek minn installazzjoni ta\' Delta Chat oħra - kull installazzjoni taħżen id-dejta tagħha fi mkien differenti.\n\nBiex ma titlifx il-profili li għandek bħalissa:\n1. Agħlaq l-app issa\n2. Iftaħ id-Delta Chat l-oħra - tista\' tinstallaha minn hawn %1$s jekk teħtieġ\n3. Aħżen kopja ta\' kull profil minn \"Għażliet/Taħditiet\"\n4. Erġa\' iftaħ dil-verżjoni\n5. Ikseb il-kopji maħżuna minn \"Diġà għandi profil\"\n\nTixtieq tkompli mingħajr il-profili li kellek qabel?</string>
 

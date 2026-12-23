@@ -2,11 +2,7 @@ import { BrowserWindow, Menu, shell } from 'electron'
 import { readFileSync } from 'fs'
 import { join } from 'path'
 
-import {
-  gitHubIssuesUrl,
-  homePageUrl,
-  appWindowTitle,
-} from '@deltachat-desktop/shared/constants.js'
+import { appWindowTitle } from '@deltachat-desktop/shared/constants.js'
 import { getLogger } from '@deltachat-desktop/shared/logger.js'
 import { getLogsPath } from './application-constants.js'
 import { LogHandler } from '@deltachat-desktop/shared/log-handler.js'
@@ -272,27 +268,6 @@ export function getHelpMenu(
           mainWindow.send('showKeybindingsDialog')
         },
         accelerator: isMac ? 'Cmd+/' : 'Ctrl+/',
-      },
-      {
-        type: 'separator',
-      },
-      {
-        label: tx('delta_chat_homepage'),
-        click: () => {
-          shell.openExternal(homePageUrl)
-        },
-      },
-      {
-        label: tx('contribute'),
-        click: () => {
-          shell.openExternal('https://delta.chat/contribute')
-        },
-      },
-      {
-        label: tx('global_menu_help_report_desktop'),
-        click: () => {
-          shell.openExternal(gitHubIssuesUrl)
-        },
       },
       {
         type: 'separator',

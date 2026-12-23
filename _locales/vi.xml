@@ -40,7 +40,7 @@
     <!-- Verb "to mute". used to mute a chat, so that it is silenced e.g. does not make noise or cause notifications -->
     <string name="mute">Tắt tiếng</string>
     <string name="ephemeral_messages">Tin nhắn biến mất</string>
-    <string name="ephemeral_messages_hint">Áp dụng cho tất cả thành viên của cuộc trò chuyện này nếu họ sử dụng Delta Chat; họ vẫn có thể sao chép, lưu và chuyển tiếp thư hoặc sử dụng các ứng dụng e-mail khác.</string>
+    <string name="ephemeral_messages_hint">Áp dụng cho tất cả thành viên của cuộc trò chuyện này nếu họ sử dụng VoiceMode; họ vẫn có thể sao chép, lưu và chuyển tiếp thư hoặc sử dụng các ứng dụng e-mail khác.</string>
     <string name="save">Lưu</string>
     <string name="chat">Trò chuyện</string>
     <string name="media">Phương tiện</string>
@@ -387,9 +387,9 @@
     <string name="multidevice_title">Thêm thiết bị thứ hai</string>
     <string name="multidevice_same_network_hint">Đảm bảo cả hai thiết bị đều sử dụng cùng một Wi-Fi hoặc mạng</string>
     <string name="multidevice_this_creates_a_qr_code">Thao tác này sẽ tạo mã QR mà thiết bị thứ hai có thể quét để sao chép tài khoản.</string>
-    <string name="multidevice_install_dc_on_other_device">Cài đặt Delta Chat trên thiết bị khác của bạn (https://get.delta.chat)</string>
+    <string name="multidevice_install_dc_on_other_device">Cài đặt VoiceMode trên thiết bị khác của bạn</string>
     <!-- "I Already Have a Profile / Add as Second Device” should be the same text as defined by the keys onboarding_alternative_logins and multidevice_receiver_title -->
-    <string name="multidevice_tap_scan_on_other_device">Bắt đầu Delta Chat, nhấn vào “Thêm làm thiết bị thứ hai” và quét mã được hiển thị ở đây</string>
+    <string name="multidevice_tap_scan_on_other_device">Bắt đầu VoiceMode, nhấn vào “Thêm làm thiết bị thứ hai” và quét mã được hiển thị ở đây</string>
     <!-- Shown inside a "QR code card" with very limited space; please formulate the text as short as possible therefore. The placeholder will be replaced by the profile name eg. "Scan to set up second device for Alice" -->
     <string name="multidevice_qr_subtitle">Quét để thiết lập thiết bị thứ hai cho %1$s</string>
     <string name="multidevice_receiver_title">Thêm làm thiết bị thứ hai</string>
@@ -641,7 +641,7 @@
     <string name="devicemsg_self_deleted">Bạn đã xóa cuộc trò chuyện \"Tin nhắn đã lưu\".\n\nℹ️ Để sử dụng lại tính năng \"Tin nhắn đã lưu\", hãy tạo một cuộc trò chuyện mới với chính bạn.</string>
     <!-- %1%s will be replaced by date and time in some human-readable format -->
     <string name="devicemsg_bad_time">⚠️ Ngày hoặc giờ trên thiết bị của bạn có vẻ không chính xác (%1$s).\n\nĐiều chỉnh đồng hồ của bạn ⏰🔧 để đảm bảo tin nhắn của bạn được nhận chính xác.</string>
-    <string name="devicemsg_update_reminder">⚠️ Phiên bản Delta Chat của bạn có thể đã lỗi thời.\n\nĐiều này có thể gây ra sự cố vì đối tác trò chuyện của bạn sử dụng các phiên bản mới hơn - và bạn đang thiếu các tính năng mới nhất 😳\nVui lòng kiểm tra https://get.delta.chat hoặc cửa hàng ứng dụng của bạn để biết thông tin cập nhật .</string>
+    <string name="devicemsg_update_reminder">⚠️ Phiên bản VoiceMode của bạn có thể đã lỗi thời.\n\nĐiều này có thể gây ra sự cố vì đối tác trò chuyện của bạn sử dụng các phiên bản mới hơn - và bạn đang thiếu các tính năng mới nhất 😳\nVui lòng kiểm tra https://voicemode.dev hoặc cửa hàng ứng dụng của bạn để biết thông tin cập nhật .</string>
 
     <!-- Some options as "Add Second Device" or "Backup" may require the system PIN/Fingerprint/Gesture/Etc. to be entered in a system dialog. This hint is added to the system dialog, below a title as "Add Second Device" or "Backup". -->
     <string name="enter_system_secret_to_continue">Mở khóa để tiếp tục</string>
@@ -713,7 +713,7 @@
     <string name="ImageEditorHud_flip">Lật</string>
     <string name="ImageEditorHud_rotate">Xoay</string>
 
-    <string name="welcome_desktop">Chào mừng đến với Delta Chat</string>
+    <string name="welcome_desktop">Chào mừng đến với VoiceMode</string>
     <string name="global_menu_preferences_language_desktop">Ngôn ngữ</string>
     <!-- The "File" menu in desktop apps. For referring to a file or document object (manual.pdf, readme.txt and so on), see the strings "file" or "files" -->
     <string name="global_menu_file_desktop">Tập tin</string>
@@ -730,8 +730,8 @@
     <string name="global_menu_view_developer_tools_desktop">Công cụ dành cho nhà phát triển</string>
     <string name="global_menu_help_desktop">Trợ giúp</string>
     <string name="global_menu_help_report_desktop">Báo cáo sự cố</string>
-    <string name="global_menu_help_about_desktop">Giới thiệu về Delta Chat</string>
-    <string name="global_menu_file_open_desktop">Mở Delta Chat</string>
+    <string name="global_menu_help_about_desktop">Giới thiệu về VoiceMode</string>
+    <string name="global_menu_file_open_desktop">Mở VoiceMode</string>
     <string name="global_menu_minimize_to_tray">Giảm thiểu</string>
     <string name="no_chat_selected_suggestion_desktop">Chọn một cuộc trò chuyện hoặc tạo một cuộc trò chuyện mới</string>
     <string name="write_message_desktop">Viết tin nhắn</string>
@@ -748,7 +748,7 @@
     <string name="message_detail_received_desktop">đã nhận được</string>
     <string name="menu.view.developer.open.log.folder">Mở thư mục nhật ký</string>
     <string name="menu.view.developer.open.current.log.file">Mở tệp nhật ký hiện tại</string>
-    <string name="explain_desktop_minimized_disabled_tray_pref" tools:ignore="TypographyDashes">Không thể tắt biểu tượng khay vì Delta Chat đã được bắt đầu bằng tùy chọn --giảm-thiểu.</string>
+    <string name="explain_desktop_minimized_disabled_tray_pref" tools:ignore="TypographyDashes">Không thể tắt biểu tượng khay vì VoiceMode đã được bắt đầu bằng tùy chọn --giảm-thiểu.</string>
     <string name="show_window">Hiển thị cửa sổ</string>
     <!-- title of the "keybindings" dialog (for the keybindings names as such, where possible the normal command strings are used) -->
     <string name="keybindings">Tổ hợp phím</string>

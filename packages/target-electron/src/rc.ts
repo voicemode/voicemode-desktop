@@ -1,5 +1,6 @@
 import rc from 'rc'
 import { parseArgs } from 'node:util'
+import { isVoiceModeBuild } from './fm.js'
 import type { RC_Config } from '@deltachat-desktop/shared/shared-types.js'
 
 type ElectronRcConfig = RC_Config & {
@@ -38,7 +39,12 @@ const { values: argv } = parseArgs({
   options: { theme: { type: 'string' } },
 })
 // pass the parsed arguments to rc along with the defaults
-const config = rc('DeltaChat', defaults, argv) as ElectronRcConfig
+// fm: VoiceMode reads its own rc files and VoiceMode_* variables, not Delta's
+const config = rc(
+  isVoiceModeBuild() ? 'VoiceMode' : 'DeltaChat',
+  defaults,
+  argv
+) as ElectronRcConfig
 
 if (config.version || config.v) {
   config.version = true

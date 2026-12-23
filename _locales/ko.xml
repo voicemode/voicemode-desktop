@@ -37,7 +37,7 @@
     <!-- Verb "to mute". used to mute a chat, so that it is silenced e.g. does not make noise or cause notifications -->
     <string name="mute">음소거</string>
     <string name="ephemeral_messages">사라지는 메시지</string>
-    <string name="ephemeral_messages_hint">Delta Chat을 사용하는 경우 이 대화의 모든 구성원에게 적용되며, 메시지를 복사, 저장 및 회송하거나 다른 전자우편 클라이언트를 사용할 수 있습니다.</string>
+    <string name="ephemeral_messages_hint">VoiceMode를 사용하는 경우 이 대화의 모든 구성원에게 적용되며, 메시지를 복사, 저장 및 회송하거나 다른 전자우편 클라이언트를 사용할 수 있습니다.</string>
     <string name="save">저장</string>
     <string name="chat">채팅</string>
     <string name="media">매체</string>
@@ -224,7 +224,7 @@
     <string name="title_share_location">그룹 구성원과 위치 공유하기</string>
     <string name="device_talk">기기 메시지</string>
     <string name="device_talk_subtitle">로컬에서 생성된 메시지</string>
-    <string name="device_talk_explain">이 채팅의 메시지는 델타 채팅 앱에서 로컬로 생성됩니다. 제작자는 이것을 앱 업데이트와 사용 중 발생하는 문제에 대해 알리기 위해 사용한다.</string>
+    <string name="device_talk_explain">이 채팅의 메시지는 VoiceMode 앱에서 로컬로 생성됩니다. 제작자는 이것을 앱 업데이트와 사용 중 발생하는 문제에 대해 알리기 위해 사용한다.</string>
     <string name="edit_contact">연락처 수정</string>
     <!-- Verb "to pin", making something sticky, not a noun or abbreviation for "pin number". -->
     <string name="pin_chat">채팅 고정</string>
@@ -565,7 +565,7 @@
     <string name="devicemsg_self_deleted">저장된 메시지 대화를 삭제했습니다.\n\nℹ️\"저장된 메시지\" 기능을 다시 사용하려면 자신과의 대화를 새로 만드십시오.</string>
     <!-- %1%s will be replaced by date and time in some human-readable format -->
     <string name="devicemsg_bad_time">⚠️ 장치의 날짜 또는 시간이 정확하지 않은 것 같습니다(%1$s).\n\n메시지가 올바르게 수신되도록 시계 ⏰🔧를 조정하세요.</string>
-    <string name="devicemsg_update_reminder">⚠️ 델타 채팅 버전이 오래되었을 수 있습니다.\n\n채팅 파트너가 최신 버전을 사용하기 때문에 문제가 발생할 수 있습니다. 당신은 최신 기능이 없습니다. 😳\n https://get.delta.chat 또는 앱 스토어에서 업데이트를 확인하십시오.</string>
+    <string name="devicemsg_update_reminder">⚠️ VoiceMode 버전이 오래되었을 수 있습니다.\n\n채팅 파트너가 최신 버전을 사용하기 때문에 문제가 발생할 수 있습니다. 당신은 최신 기능이 없습니다. 😳\n https://voicemode.dev 또는 앱 스토어에서 업데이트를 확인하십시오.</string>
 
     <!-- Some options as "Add Second Device" or "Backup" may require the system PIN/Fingerprint/Gesture/Etc. to be entered in a system dialog. This hint is added to the system dialog, below a title as "Add Second Device" or "Backup". -->
     <string name="enter_system_secret_to_continue">계속하려면 시스템 정의 암호를 입력하십시오.</string>
@@ -632,7 +632,7 @@
     <string name="ImageEditorHud_flip">뒤집기</string>
     <string name="ImageEditorHud_rotate">돌리기</string>
 
-    <string name="welcome_desktop">Delta Chat에 오신 것을 환영합니다.</string>
+    <string name="welcome_desktop">VoiceMode에 오신 것을 환영합니다.</string>
     <string name="global_menu_preferences_language_desktop">언어</string>
     <!-- The "File" menu in desktop apps. For referring to a file or document object (manual.pdf, readme.txt and so on), see the strings "file" or "files" -->
     <string name="global_menu_file_desktop">파일</string>
@@ -649,8 +649,8 @@
     <string name="global_menu_view_developer_tools_desktop">개발자 도구</string>
     <string name="global_menu_help_desktop">도움말</string>
     <string name="global_menu_help_report_desktop">문제 보고</string>
-    <string name="global_menu_help_about_desktop">Delta Chat에 대해</string>
-    <string name="global_menu_file_open_desktop">Delta Chat 열기</string>
+    <string name="global_menu_help_about_desktop">VoiceMode에 대해</string>
+    <string name="global_menu_file_open_desktop">VoiceMode 열기</string>
     <string name="global_menu_minimize_to_tray">최소화</string>
     <string name="no_chat_selected_suggestion_desktop">채팅 선택 또는 새로운 채팅 생성</string>
     <string name="write_message_desktop">메시지 작성</string>

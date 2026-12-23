@@ -7,6 +7,7 @@ import { showDeltaChat } from './tray.js'
 import { ExtendedAppMainProcess } from './types.js'
 import { send, window } from './windows/main.js'
 import { platform } from 'os'
+import { isVoiceModeBuild } from './fm.js'
 
 const log = getLogger('main/open_url')
 const app = rawApp as ExtendedAppMainProcess
@@ -15,7 +16,12 @@ const app = rawApp as ExtendedAppMainProcess
 // These calls are for mac and windows, on linux it uses the desktop file.
 // The portable build skips this: it would write registry entries pointing
 // to the temporary extraction directory, which is gone after the app exits.
-if (platform() !== 'linux' && !process.env.PORTABLE_EXECUTABLE_DIR) {
+// fm: VoiceMode never makes itself their default: the links are Delta Chat's
+if (
+  platform() !== 'linux' &&
+  !process.env.PORTABLE_EXECUTABLE_DIR &&
+  !isVoiceModeBuild()
+) {
   app.setAsDefaultProtocolClient('openpgp4fpr')
   app.setAsDefaultProtocolClient('OPENPGP4FPR')
   app.setAsDefaultProtocolClient('dcaccount')

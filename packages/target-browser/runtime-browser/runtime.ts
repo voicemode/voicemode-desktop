@@ -21,6 +21,10 @@ import {
 } from '@deltachat-desktop/runtime-interface'
 import { BaseDeltaChat, yerpc } from '@deltachat/jsonrpc-client'
 
+import type {
+  AgentConnectResult,
+  AgentSetupResult,
+} from '@deltachat-desktop/shared/agentSetup.js'
 import type { getLogger as getLoggerFunction } from '@deltachat-desktop/shared/logger.js'
 import type { setLogHandler as setLogHandlerFunction } from '@deltachat-desktop/shared/logger.js'
 import {
@@ -162,6 +166,22 @@ class BrowserRuntime implements Runtime {
     _contactId?: number
   ): void {
     throw new Error('Method not implemented.')
+  }
+
+  guideWebxdc(
+    _accountId: number,
+    _chatId: number,
+    _send: boolean
+  ): Promise<number | null> {
+    return Promise.resolve(null)
+  }
+
+  agentSetup(): Promise<AgentSetupResult> {
+    return Promise.resolve({ state: 'unsupported', text: '' })
+  }
+
+  agentConnect(): Promise<AgentConnectResult> {
+    return Promise.resolve({ state: 'failed', text: '' })
   }
 
   emitUIFullyReady(): void {

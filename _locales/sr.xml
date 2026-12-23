@@ -45,7 +45,7 @@
     <!-- Adjective "smth is muted". used to describe a muted or silenced chat, that e.g. does not make noise or cause notifications -->
     <string name="muted">Утишано</string>
     <string name="ephemeral_messages">Нестајуће поруке</string>
-    <string name="ephemeral_messages_hint">Односи се на све чланове овог ћаскања ако користе Delta Chat; и даље могу да копирају, сниме и прослеђују поруке или да користе друге клијенте за е-пошту.</string>
+    <string name="ephemeral_messages_hint">Односи се на све чланове овог ћаскања ако користе VoiceMode; и даље могу да копирају, сниме и прослеђују поруке или да користе друге клијенте за е-пошту.</string>
     <string name="save">Сачувај</string>
     <string name="chat">Ћаскање</string>
     <string name="media">Медији</string>
@@ -352,7 +352,7 @@
         <item quantity="other">%d нових порука</item>
     </plurals>
     <!-- The placeholder will be replaced by the name of the recipient in a one-to-one chat. -->
-    <string name="chat_new_one_to_one_hint">Пошаљи поруку %1$s; они је могу примити и ако немају Delta Chat.</string>
+    <string name="chat_new_one_to_one_hint">Пошаљи поруку %1$s; они је могу примити и ако немају VoiceMode.</string>
     <string name="chat_new_group_hint">Остали учесници ће видети ову групу само када пошаљете прву поруку.</string>
     <string name="chat_record_slide_to_cancel">Превуците за отказивање</string>
     <string name="chat_record_explain">Додирните и држите за снимање гласовне поруке, пустите за слање</string>
@@ -649,7 +649,7 @@
     <string name="devicemsg_self_deleted">Обрисали сте ћаскање „Сачуване поруке“.\n\nℹ️ Ако желите да користите „Сачуване поруке“ могућност поново, направите ново ћаскање са самим собом.</string>
     <!-- %1%s will be replaced by date and time in some human-readable format -->
     <string name="devicemsg_bad_time">⚠️ Изгледа да датум или време на вашем уређају нису тачни (%1$s).\n\nПодесите сат ⏰🔧 да бисте били сигурни да ће ваше поруке бити правилно примљене.</string>
-    <string name="devicemsg_update_reminder">⚠️ Ваша Delta Chat верзија је можда застарела.\n\nОво може да изазове проблеме јер ваши контакти за ћаскање користе новије верзије - а вама недостају најновије функционалности 😳\nДа би ажурирали апликацију проверите https://get.delta.chat или продавницу за апликација.</string>
+    <string name="devicemsg_update_reminder">⚠️ Ваша VoiceMode верзија је можда застарела.\n\nОво може да изазове проблеме јер ваши контакти за ћаскање користе новије верзије - а вама недостају најновије функционалности 😳\nДа би ажурирали апликацију проверите https://voicemode.dev или продавницу за апликација.</string>
 
     <!-- Some options as "Add Second Device" or "Backup" may require the system PIN/Fingerprint/Gesture/Etc. to be entered in a system dialog. This hint is added to the system dialog, below a title as "Add Second Device" or "Backup". -->
     <string name="enter_system_secret_to_continue">Унесите своју системску тајну да бисте наставили.</string>
@@ -716,7 +716,7 @@
     <string name="ImageEditorHud_flip">Окрени</string>
     <string name="ImageEditorHud_rotate">Обрни</string>
 
-    <string name="welcome_desktop">Добродошли у Delta Chat.</string>
+    <string name="welcome_desktop">Добродошли у VoiceMode.</string>
     <string name="global_menu_preferences_language_desktop">Језик</string>
     <!-- The "File" menu in desktop apps. For referring to a file or document object (manual.pdf, readme.txt and so on), see the strings "file" or "files" -->
     <string name="global_menu_file_desktop">Фајл</string>
@@ -733,8 +733,8 @@
     <string name="global_menu_view_developer_tools_desktop">Алати за развој</string>
     <string name="global_menu_help_desktop">Помоћ</string>
     <string name="global_menu_help_report_desktop">Пријавите проблем</string>
-    <string name="global_menu_help_about_desktop">О Delta Chat</string>
-    <string name="global_menu_file_open_desktop">Отвори Delta Chat</string>
+    <string name="global_menu_help_about_desktop">О VoiceMode</string>
+    <string name="global_menu_file_open_desktop">Отвори VoiceMode</string>
     <string name="global_menu_minimize_to_tray">Минимизуј</string>
     <string name="no_chat_selected_suggestion_desktop">Изабери ћаскање или направи ново ћаскање</string>
     <string name="write_message_desktop">Напишите поруку</string>
@@ -751,7 +751,7 @@
     <string name="message_detail_received_desktop">примљено</string>
     <string name="menu.view.developer.open.log.folder">Отвори директоријум где се налазе дневници</string>
     <string name="menu.view.developer.open.current.log.file">Отвори тренутни дневник</string>
-    <string name="explain_desktop_minimized_disabled_tray_pref" tools:ignore="TypographyDashes">Иконица на системској касети не може да се онемогући јер је Delta Chat покренут са --minimized опцијом.</string>
+    <string name="explain_desktop_minimized_disabled_tray_pref" tools:ignore="TypographyDashes">Иконица на системској касети не може да се онемогући јер је VoiceMode покренут са --minimized опцијом.</string>
     <string name="show_window">Прикажи прозор</string>
     <!-- title of the "keybindings" dialog (for the keybindings names as such, where possible the normal command strings are used) -->
     <string name="keybindings">Комбинације тастера</string>

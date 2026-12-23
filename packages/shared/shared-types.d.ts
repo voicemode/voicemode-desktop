@@ -151,6 +151,8 @@ export type RuntimeInfo = {
   rpcServerPath?: string
   buildInfo: BuildInfo
   isContentProtectionSupported: boolean
+  /** fm: whether "Set Up Your Agent" can work on this machine */
+  agentSetupSupported?: boolean
   /** whether to hide emoji & sticker picker -> this is the case for mobile ios/android because they have their own sticker picker
    * and sticker picker currently would open a folder, which is inside of the pp container, so too much work to make work for now
    */

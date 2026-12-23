@@ -402,7 +402,7 @@
     <string name="title_share_location">Zdieľať polohu so všetkými členmi skupiny</string>
     <string name="device_talk">Správy zariadenia</string>
     <string name="device_talk_subtitle">Správy generované lokálne</string>
-    <string name="device_talk_explain">Správy v tejto konverzácií sú generované lokálne vašou aplikáciou Delta Chat. Jeho tvorcovia ho používajú na informovanie o aktualizáciách aplikácií a problémoch počas používania.</string>
+    <string name="device_talk_explain">Správy v tejto konverzácií sú generované lokálne vašou aplikáciou VoiceMode. Jeho tvorcovia ho používajú na informovanie o aktualizáciách aplikácií a problémoch počas používania.</string>
     <string name="device_talk_welcome_message2">Skontaktujte sa!\n\n🙌 Na hlavnej obrazovke oboch zariadení klepnite na tlačidlo „QR kód“. Na jednom zariadení vyberte možnosť „Skenovať QR kód“ a nasmerujte ho na druhé zariadenie\n\n🌍 Ak nie ste v tej istej miestnosti, naskenujte kód prostredníctvom videohovoru alebo zdieľajte odkaz z obrazovky „QR pozývací kód“\n\nPotom: Vychutnajte si decentralizovaný zážitok z komunikácie. Na rozdiel od iných populárnych aplikácií tu neexistuje žiadna centrálna kontrola, sledovanie ani predaj vašich údajov, údajov vašich priateľov, kolegov či rodiny veľkým organizáciám.</string>
     <string name="edit_contact">Upraviť kontakt</string>
     <!-- Verb "to pin", making something sticky, not a noun or abbreviation for "pin number". -->
@@ -645,15 +645,15 @@
     <string name="multidevice_title">Pridať ďalšie zariadenie</string>
     <string name="multidevice_same_network_hint">Uistite sa, že obe zariadenia sú na rovnakej Wi-Fi sieti.</string>
     <string name="multidevice_this_creates_a_qr_code">Týmto spôsobom sa vytvorí QR kód, ktorý môžete naskenovať ďalším zariadením a skopírovať tak profil.\n\nUistite sa, že nasledujúcu obrazovku nemôže vidieť žiadny nežiadúci pozorovateľ ani ju nie je možné odfotografovať.</string>
-    <string name="multidevice_install_dc_on_other_device">Nainštalujte Delta Chat na vašom ďalšom zariadení (https://get.delta.chat)</string>
+    <string name="multidevice_install_dc_on_other_device">Nainštalujte VoiceMode na vašom ďalšom zariadení</string>
     <!-- "I Already Have a Profile / Add as Second Device” should be the same text as defined by the keys onboarding_alternative_logins and multidevice_receiver_title -->
-    <string name="multidevice_tap_scan_on_other_device">Otvorte Delta Chat, klepnite na „Existujúci účet / Pridať ako ďalšie zariadenie„ a naskenujte zobrazený kód</string>
+    <string name="multidevice_tap_scan_on_other_device">Otvorte VoiceMode, klepnite na „Existujúci účet / Pridať ako ďalšie zariadenie„ a naskenujte zobrazený kód</string>
     <!-- Shown inside a "QR code card" with very limited space; please formulate the text as short as possible therefore. The placeholder will be replaced by the profile name eg. "Scan to set up second device for Alice" -->
     <string name="multidevice_qr_subtitle">Naskenovaním nastavíte ďalšie zariadenie pre %1$s</string>
     <string name="multidevice_receiver_title">Pridať ako ďalšie zariadenie</string>
     <string name="multidevice_open_settings_on_other_device">Na pôvodnom zariadení, choďte do „Nastavenia / Pridať ďalšie zariadenie„ a naskenujte zobrazený kód</string>
     <string name="multidevice_receiver_scanning_ask">Skopírovať účet na toto zariadenie?</string>
-    <string name="multidevice_receiver_needs_update">Účet, ktorý sa snažíte importovať bol vytvorený novšou verziou Delta Chat. Ak chcete pokračovať, aktualizujte toto zariadenie na najnovšiu verziu Delta Chat.</string>
+    <string name="multidevice_receiver_needs_update">Účet, ktorý sa snažíte importovať bol vytvorený novšou verziou VoiceMode. Ak chcete pokračovať, aktualizujte toto zariadenie na najnovšiu verziu VoiceMode.</string>
     <string name="multidevice_abort">Zrušiť pridávanie nového zariadenia?</string>
     <string name="multidevice_abort_will_invalidate_copied_qr">Toto zneplatní QR kód skopírovaný do schránky.</string>
     <string name="multidevice_transfer_done_devicemsg">ℹ️ Účet pridaný do ďalšieho zariadenia.</string>
@@ -713,7 +713,7 @@
     <string name="team_name">Názov tímu</string>
     <string name="create_team_profile">Vytvoriť tímový účet</string>
 
-    <string name="welcome_chat_over_email">Decentralizované zabezpečené konverzácie</string>
+    <string name="welcome_chat_over_email">Talk to your agents</string>
     <string name="scan_invitation_code">Skenovať kód pozvánky</string>
     <string name="login_advanced_hint">Toto prihlásenie je určené pre pokročilých používateľov.\n\nNepoužívajte adresu, ktorú už používate v inej aplikácii.</string>
     <string name="login_inbox">Prichádzajúca pošta</string>
@@ -1027,7 +1027,7 @@
     <string name="devicemsg_self_deleted">Odstránili ste konverzáciu „Uložené správy“.\n\nℹ️ Aby ste mohli ďalej používať funkciu „Uložené správy“ vytvorte si novú konverzáciu so samým sebou.</string>
     <!-- %1%s will be replaced by date and time in some human-readable format -->
     <string name="devicemsg_bad_time">Zdá sa, že dátum alebo čas vášho zariadenia je nepresný (%1$s).\n\nNastavte si hodiny ⏰🔧, aby ste zaistili bezproblémové prijímanie správ. </string>
-    <string name="devicemsg_update_reminder">⚠️ Vaša verzia aplikácie Delta Chat môže byť zastaraná.\n\nMôže to spôsobiť problémy, pretože vaši konverzačný partneri používajú novšie verzie – a vám chýbajú najnovšie funkcie 😳\nAktualizácie nájdete na https://get.delta.chat alebo v obchode s aplikáciami.</string>
+    <string name="devicemsg_update_reminder">⚠️ Vaša verzia aplikácie VoiceMode môže byť zastaraná.\n\nMôže to spôsobiť problémy, pretože vaši konverzačný partneri používajú novšie verzie – a vám chýbajú najnovšie funkcie 😳\nAktualizácie nájdete na https://voicemode.dev alebo v obchode s aplikáciami.</string>
 
     <!-- Some options as "Add Second Device" or "Backup" may require the system PIN/Fingerprint/Gesture/Etc. to be entered in a system dialog. This hint is added to the system dialog, below a title as "Add Second Device" or "Backup". -->
     <string name="enter_system_secret_to_continue">Pokračujte odomknutím.</string>
@@ -1123,7 +1123,7 @@
     <string name="ImageEditorHud_flip">Prevrátiť</string>
     <string name="ImageEditorHud_rotate">Otočiť</string>
 
-    <string name="welcome_desktop">Víta vás Delta Chat</string>
+    <string name="welcome_desktop">Víta vás VoiceMode</string>
     <string name="global_menu_preferences_language_desktop">Jazyk</string>
     <!-- The "File" menu in desktop apps. For referring to a file or document object (manual.pdf, readme.txt and so on), see the strings "file" or "files" -->
     <string name="global_menu_file_desktop">Súbor</string>
@@ -1142,8 +1142,8 @@
     <string name="delta_chat_homepage">Stránka Delta Chat</string>
     <string name="contribute">Prispieť</string>
     <string name="global_menu_help_report_desktop">Nahlásiť problém</string>
-    <string name="global_menu_help_about_desktop">O aplikácii Delta Chat</string>
-    <string name="global_menu_file_open_desktop">Otvoriť Delta Chat</string>
+    <string name="global_menu_help_about_desktop">O aplikácii VoiceMode</string>
+    <string name="global_menu_file_open_desktop">Otvoriť VoiceMode</string>
     <string name="global_menu_minimize_to_tray">Minimalizovať</string>
     <string name="no_account_selected">Vyberte účet, alebo si vytvorte nový</string>
     <string name="no_chat_selected_suggestion_desktop">Vyberte konverzáciu alebo začnite novú</string>
@@ -1163,7 +1163,7 @@
     <string name="message_detail_received_desktop">prijaté</string>
     <string name="menu.view.developer.open.log.folder">Otvoriť priečinok so záznamom</string>
     <string name="menu.view.developer.open.current.log.file">Otvoriť aktuálny súbor so záznamom</string>
-    <string name="explain_desktop_minimized_disabled_tray_pref" tools:ignore="TypographyDashes">Ikonu v systémovej lište nie je možné deaktivovať, pretože Delta Chat bol spustený s prepínačom --minimized.</string>
+    <string name="explain_desktop_minimized_disabled_tray_pref" tools:ignore="TypographyDashes">Ikonu v systémovej lište nie je možné deaktivovať, pretože VoiceMode bol spustený s prepínačom --minimized.</string>
     <string name="show_window">Zobraziť okno</string>
     <string name="data_found_other_installation_message">Vaše účty z inej inštalácie aplikácie Delta Chat nie sú k dispozícii – jednotlivé inštalácie ukladajú svoje údaje na rôznych miestach.\n\nAk si chcete zachovať existujúce profily:\n1. Teraz ukončite aplikáciu\n2. Otvorte druhú inštaláciu aplikácie Delta Chat – v prípade potreby ju preinštalujte z %1$s\n3. Zálohujte každý profil v časti „Nastavenia/Konverzácie“\n4. Znovu spustite túto verziu\n5. Obnovte zálohy pomocou možnosti „Existujúci účet“\n\nChcete pokračovať bez predchádzajúcich účtov?</string>
 

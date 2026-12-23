@@ -116,6 +116,9 @@ export default class ComposerMessageInput extends React.Component<ComposerMessag
   keyEventToAction(e: React.KeyboardEvent<HTMLTextAreaElement>) {
     const enterKeySends = this.props.enterKeySends
 
+    // fm: while Japanese or Chinese is typed, Enter picks the word: not a send
+    if (e.nativeEvent.isComposing) return
+
     // ENTER + CTRL
     if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) {
       return 'SEND'

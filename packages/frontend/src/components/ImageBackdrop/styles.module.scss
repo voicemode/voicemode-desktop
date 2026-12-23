@@ -1,10 +1,27 @@
+@use './gates' as *;
+
 .imageBackdrop {
   background-size: cover;
   height: 100%;
   width: 100%;
 
   &.welcome {
-    background-image: url('./images/backgrounds/petito-moreno.webp');
+    @include closed-gates;
+
+    // The card sits black on the gates with a rule round it, or it melts in.
+    --bp4DialogBgPrimary: #000;
+    --bp4DialogHeaderBg: #000;
+    // and light text, whatever the theme (Light gave #010101 on black)
+    --globalText: #e6edf3;
+    --colorNone: #e6edf3;
+    --bp4Heading: #e6edf3;
+    --iconColorPrimary: #e6edf3;
+
+    :global(dialog) {
+      box-shadow:
+        0 0 0 1px #30363d,
+        0 20px 60px rgba(0, 0, 0, 0.6);
+    }
   }
 
   &.deletion {

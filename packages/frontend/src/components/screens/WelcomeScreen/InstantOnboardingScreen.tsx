@@ -33,7 +33,7 @@ type Props = {
   selectedAccountId: number
 }
 
-const PRIVACY_POLICY_URL = `https://delta.chat/gdpr`
+const PRIVACY_POLICY_URL = 'https://voicemode.dev/privacy'
 
 function buildContextMenu(
   openDialog: OpenDialog,

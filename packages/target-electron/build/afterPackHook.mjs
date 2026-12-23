@@ -194,7 +194,11 @@ async function setFuses(context) {
     executableName = executableName + '-DevBuild'
   }
   if (isMac) {
-    appPath = `${context.appOutDir}/${executableName}.app`
+    // fm: the bundle is named after productName, which the VoiceMode build
+    // (build/fm-variant.js) changes while the executable keeps its name
+    const bundleName =
+      context.packager.appInfo?.productFilename ?? executableName
+    appPath = `${context.appOutDir}/${bundleName}.app`
   } else if (context.electronPlatformName === 'win32') {
     appPath = `${context.appOutDir}/${executableName}.exe`
   } else {

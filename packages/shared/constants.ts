@@ -1,10 +1,10 @@
-export const appName = 'Delta Chat'
-export const homePageUrl = 'https://delta.chat'
-export const gitHubUrl = 'https://github.com/deltachat/deltachat-desktop'
-export const gitHubIssuesUrl = `${gitHubUrl}/issues`
-export const donationUrl = 'https://delta.chat/donate'
+// fm: our build names itself VoiceMode: About, crash screens, tray, notifications
+export const appName = 'VoiceMode'
+// fm: where our crash messages send a user, never upstream's tracker or mail
+export const supportAddress = 'hello@voicemode.dev'
 
-export const appWindowTitle = appName
+// fm: our build's window title
+export const appWindowTitle = 'VoiceMode'
 
 export const enum Timespans {
   ZERO_SECONDS = 0,

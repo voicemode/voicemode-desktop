@@ -37,7 +37,7 @@
     <!-- Verb "to mute". used to mute a chat, so that it is silenced e.g. does not make noise or cause notifications -->
     <string name="mute">Σίγαση</string>
     <string name="ephemeral_messages">Μηνύματα που εξαφανίζονται</string>
-    <string name="ephemeral_messages_hint">Ισχύει για όλα τα μέλη της συνομιλίας αν χρησιμοποιούν Delta Chat: έχουν την δυνατότητα αντιγραφής, αποθήκευσης, και κοινοποίησης μηνυμάτων ή χρήση άλλων e-mail πελατών.</string>
+    <string name="ephemeral_messages_hint">Ισχύει για όλα τα μέλη της συνομιλίας αν χρησιμοποιούν VoiceMode: έχουν την δυνατότητα αντιγραφής, αποθήκευσης, και κοινοποίησης μηνυμάτων ή χρήση άλλων e-mail πελατών.</string>
     <string name="save">Αποθήκευση</string>
     <string name="chat">Συνομιλία</string>
     <string name="media">Πολυμέσα</string>
@@ -594,7 +594,7 @@
     <string name="devicemsg_self_deleted">Διαγράψατε τη συνομιλία \"Αποθηκευμένα μηνύματα\".\n\nℹ️ Για να χρησιμοποιήσετε ξανά τη λειτουργία \"Αποθηκευμένα μηνύματα\", δημιουργήστε μια νέα συνομιλία με τον εαυτό σας.</string>
     <!-- %1%s will be replaced by date and time in some human-readable format -->
     <string name="devicemsg_bad_time">⚠️ Η ημερομηνία ή η ώρα στη συσκευή σας φαίνεται να είναι μην είναι ακριβής (%1$s).\n\nΠροσαρμόστε το ρολόι σας ⏰🔧 για να βεβαιωθείτε ότι τα μηνύματά σας λαμβάνονται σωστά.</string>
-    <string name="devicemsg_update_reminder">⚠️ Η έκδοση Delta Chat μπορεί να είναι παλιά.\n\nΑυτό μπορεί να προκαλέσει προβλήματα επειδή οι συνεργάτες συνομιλίας σας χρησιμοποιούν νεότερες εκδόσεις - και δεν έχετε τις πιο πρόσφατες λειτουργίες 😳\nΕλέγξτε τη https://get.delta.chat ή το κατάστημα εφαρμογών σας για ενημερώσεις .</string>
+    <string name="devicemsg_update_reminder">⚠️ Η έκδοση VoiceMode μπορεί να είναι παλιά.\n\nΑυτό μπορεί να προκαλέσει προβλήματα επειδή οι συνεργάτες συνομιλίας σας χρησιμοποιούν νεότερες εκδόσεις - και δεν έχετε τις πιο πρόσφατες λειτουργίες 😳\nΕλέγξτε τη https://voicemode.dev ή το κατάστημα εφαρμογών σας για ενημερώσεις .</string>
 
     <!-- Some options as "Add Second Device" or "Backup" may require the system PIN/Fingerprint/Gesture/Etc. to be entered in a system dialog. This hint is added to the system dialog, below a title as "Add Second Device" or "Backup". -->
     <string name="enter_system_secret_to_continue">Εισαγάγετε το μυστικό που έχει οριστεί από το σύστημά σας για να συνεχίσετε.</string>
@@ -661,7 +661,7 @@
     <string name="ImageEditorHud_flip">Εναλλαγή</string>
     <string name="ImageEditorHud_rotate">Περιστροφή</string>
 
-    <string name="welcome_desktop">Καλώς ήρθατε στο Delta Chat</string>
+    <string name="welcome_desktop">Καλώς ήρθατε στο VoiceMode</string>
     <string name="global_menu_preferences_language_desktop">Γλώσσα</string>
     <!-- The "File" menu in desktop apps. For referring to a file or document object (manual.pdf, readme.txt and so on), see the strings "file" or "files" -->
     <string name="global_menu_file_desktop">Αρχείο</string>
@@ -678,8 +678,8 @@
     <string name="global_menu_view_developer_tools_desktop">Εργαλεία Προγραμματιστή</string>
     <string name="global_menu_help_desktop">Βοήθεια</string>
     <string name="global_menu_help_report_desktop">Αναφέρετε ένα πρόβλημα</string>
-    <string name="global_menu_help_about_desktop">Για το Delta Chat</string>
-    <string name="global_menu_file_open_desktop">Ανοίξτε το Delta Chat</string>
+    <string name="global_menu_help_about_desktop">Για το VoiceMode</string>
+    <string name="global_menu_file_open_desktop">Ανοίξτε το VoiceMode</string>
     <string name="global_menu_minimize_to_tray">Ελαχιστοποίηση</string>
     <string name="no_chat_selected_suggestion_desktop">Επιλέξτε μια συνομιλία ή δημιουργήστε μια νέα συνομιλία</string>
     <string name="write_message_desktop">Γράψτε ένα μήνυμα</string>
@@ -696,7 +696,7 @@
     <string name="message_detail_received_desktop">Παραλήφθηκε</string>
     <string name="menu.view.developer.open.log.folder">Άνοιγμα του φακέλου καταγραφής</string>
     <string name="menu.view.developer.open.current.log.file">Άνοιγμα του τρέχον αρχείου καταγραφής</string>
-    <string name="explain_desktop_minimized_disabled_tray_pref" tools:ignore="TypographyDashes">Το εικονίδιο του δίσκου δεν μπορεί να απενεργοποιηθεί καθώς το Delta Chat ξεκίνησε με την επιλογή --ελαχιστοποιημένη.</string>
+    <string name="explain_desktop_minimized_disabled_tray_pref" tools:ignore="TypographyDashes">Το εικονίδιο του δίσκου δεν μπορεί να απενεργοποιηθεί καθώς το VoiceMode ξεκίνησε με την επιλογή --ελαχιστοποιημένη.</string>
     <string name="show_window">Εμφάνιση παραθύρου</string>
     <!-- title of the "keybindings" dialog (for the keybindings names as such, where possible the normal command strings are used) -->
     <string name="keybindings">Keybindings</string>

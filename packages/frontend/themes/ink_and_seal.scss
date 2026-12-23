@@ -1,0 +1,53 @@
+/* fm: Ink & Seal, the VoiceMode build's dark theme: eight tokens. Gold is the call and primary
+   colour; red is kept for danger and "in call". */
+@use './_themebase' with (
+  $themeDarkOrLight: dark,
+  $accentColor: #e8b90f,
+  $bgChatView: #0d1117,
+  $bgImage: none,
+  $bgMessageBubbleIncoming: #161b22,
+  $bgMessageBubbleOutgoing: #2a2410,
+  $messageOutgoingStatusColor: #8b949e,
+  $bgNavBar: #161b22,
+  $bgPrimary: #0d1117,
+  $bgSecondary: #161b22,
+  $chatListItemSelectedBg: #1c2128,
+  $colorDanger: #d44638,
+  $colorNone: #8b949e,
+  $colorPrimary: #e8b90f,
+  $newChatButtonBg: #e8b90f,
+  $keybindingSectionHeaderBackground: #1c2128,
+  $keybindingActionBackground: #161b22,
+  $keybindingKeyBorder: #30363d,
+  $scrollbarTransparency: 0.34,
+  $textNavBar: #e6edf3,
+  $textPrimary: #e6edf3,
+  $textSecondary: #8b949e,
+  $btnPrimaryText: #0d1117
+);
+
+.theme-meta {
+  --name: 'Ink & Seal';
+  --description: 'VoiceMode: dark ink, gold seal';
+}
+
+/* overwrite themedata */
+:root {
+  /* the selected row keeps the
+     text colour (the base theme uses bgPrimary, meant for light fills) */
+  --chatListItemSelectedText: #e6edf3;
+  /* links in gold, not Delta's blue */
+  --globalLinkColor: #e8b90f;
+}
+
+/* overwrite css */
+/* the selected chat: a 3px gold bar on the left edge */
+.chat-list-item.selected {
+  box-shadow: inset 3px 0 0 #e8b90f;
+}
+
+/* my messages: a faint gold tint with a gold-brown rim (a shadow, so the
+   bubble keeps its size) */
+.message.outgoing .msg-container {
+  box-shadow: inset 0 0 0 1px #4a3d10;
+}

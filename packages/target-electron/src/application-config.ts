@@ -9,10 +9,15 @@ if (process.env.NODE_ENV !== 'production') {
   }
 }
 
-const appConfig = applicationConfig('DeltaChat')
+// fm: VoiceMode keeps its profiles, config, logs and themes in its own
+// folder (~/Library/Application Support/VoiceMode on a Mac), never Delta's
+const appConfig = applicationConfig(
+  isVoiceModeBuild() ? 'VoiceMode' : 'DeltaChat'
+)
 
 import { join } from 'path'
 import { app } from 'electron'
+import { isVoiceModeBuild } from './fm.js'
 
 if (process.env.DC_TEST_DIR) {
   appConfig.filePath = join(process.env.DC_TEST_DIR, 'config.json')

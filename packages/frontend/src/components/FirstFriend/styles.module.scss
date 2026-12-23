@@ -1,0 +1,60 @@
+.card {
+  background-color: var(--chatListItemBgPinned);
+  border-radius: 10px;
+  color: var(--globalText);
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+  gap: 8px;
+  margin: 10px;
+  overflow-wrap: anywhere;
+  padding: 12px;
+  position: relative;
+  user-select: none;
+
+  p {
+    margin: 0;
+  }
+}
+
+.hidden {
+  display: none;
+}
+
+.friend {
+  align-items: center;
+  display: flex;
+  gap: 10px;
+}
+
+.title {
+  font-size: 16px;
+  font-weight: bold;
+  // clear of the x
+  padding-inline-end: 22px;
+}
+
+.line {
+  font-size: 14px;
+  line-height: 1.4;
+  // two lines, as at first: the button stays where it was pressed
+  min-height: 2.8em;
+}
+
+.small {
+  color: var(--chat-list-item-summary-text);
+  font-size: 12px;
+  text-wrap: balance;
+
+  // no longer true, but the card keeps its height
+  &[data-hidden='true'] {
+    visibility: hidden;
+  }
+}
+
+.remove {
+  inset-block-start: 8px;
+  inset-inline-end: 8px;
+  padding: 6px;
+  position: absolute;
+}

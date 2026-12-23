@@ -3,12 +3,13 @@ import Mime from 'mime-types'
 import { Menu, nativeImage, dialog, IpcMainInvokeEvent } from 'electron'
 import { join } from 'path'
 import { platform } from 'os'
-import { readdir, stat, rmdir, writeFile } from 'fs/promises'
+import { readdir, readFile, stat, rmdir, writeFile } from 'fs/promises'
 import { existsSync } from 'fs'
 import type { JRPCDeltaChat } from './controller.js'
 import { getLogger } from '@deltachat-desktop/shared/logger.js'
 import { getConfigPath, htmlDistDir } from '../application-constants.js'
 import { truncateText } from '@deltachat-desktop/shared/util.js'
+import { oneAtATime, pickGuide } from '@deltachat-desktop/shared/guideXdc.js'
 import { tx } from '../load-translations.js'
 import {
   Bounds,
@@ -35,6 +36,11 @@ const log = getLogger('main/deltachat/webxdc')
 /** increase whenever static/xdcs/maps.xdc is updated */
 const BUNDLED_MAPS_VERSION = 2
 const MAPS_VERSION_CONFIG_KEY = 'ui.desktop.maps_version'
+
+/** static/xdcs/guide.xdc, read once */
+let bundledGuide: Buffer | null = null
+/** the opens of each chat's guide that have not ended, see oneAtATime */
+const guideOpens = new Map<string, Promise<void>>()
 
 type AppInstance = {
   win: BrowserWindow
@@ -831,6 +837,66 @@ export default class DCWebxdc {
     mainWindowIpc.handle(
       'delete_webxdc_account_data',
       (_ev, accountId: number) => deleteWebxdcAccountData(accountId)
+    )
+
+    mainWindowIpc.handle(
+      'guide-webxdc',
+      async (_evt, accountId: number, chatId: number, send: boolean) => {
+        // the guide is a plain app message in the chat: it takes no
+        // integration slot, so the other side can send it updates.
+        // after packaging all files are in asar dir, core needs real path
+        const path = join(
+          htmlDistDir().replace('app.asar', 'app.asar.unpacked'),
+          '/xdcs/guide.xdc'
+        )
+        const bundled = (bundledGuide ??= await readFile(path))
+        const find = async () => {
+          const ids = await this.rpc.getChatMedia(
+            accountId,
+            chatId,
+            'Webxdc',
+            null,
+            null
+          )
+          const candidates = await Promise.all(
+            ids.map(async id => {
+              const { file, fileBytes } = await this.rpc.getMessage(
+                accountId,
+                id
+              )
+              return {
+                id,
+                size: fileBytes,
+                bytes: async () =>
+                  file ? readFile(file).catch(() => null) : null,
+              }
+            })
+          )
+          return pickGuide(candidates, bundled)
+        }
+        if (!send) {
+          return find()
+        }
+        // one open at a time for each chat: two at once would both find
+        // none and both send
+        return oneAtATime(
+          guideOpens,
+          `${accountId}.${chatId}`,
+          async () =>
+            (await find()) ??
+            this.rpc.sendMsg(accountId, chatId, {
+              file: path,
+              filename: 'guide.xdc',
+              viewtype: 'Webxdc',
+              text: null,
+              html: null,
+              location: null,
+              overrideSenderName: null,
+              quotedMessageId: null,
+              quotedText: null,
+            })
+        )
+      }
     )
 
     mainWindowIpc.handle(

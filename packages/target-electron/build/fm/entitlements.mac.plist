@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+<!-- The build people download: no sandbox, hardened runtime. Upstream's file
+     also opens the app to other people's code (dyld variables, unsigned
+     libraries): with it, any program on the Mac could run inside VoiceMode and
+     use its microphone. All that is in our app is signed by us, so it needs
+     neither. The sandbox's own keys do nothing here; they are in
+     entitlements.mas.plist. -->
+<key>com.apple.security.cs.allow-jit</key>
+<true/>
+<key>com.apple.security.device.audio-input</key>
+<true/>
+<key>com.apple.security.device.camera</key>
+<true/>
+</dict>
+</plist>

@@ -2,12 +2,16 @@ import appConfig from './application-config.js'
 import { dirname, join } from 'path'
 import { app, screen } from 'electron'
 import { fileURLToPath } from 'url'
+import { isVoiceModeBuild } from './fm.js'
+import { fmInviteScheme } from '@deltachat-desktop/shared/fmInvite.js'
 
 const __dirname = dirname(fileURLToPath(import.meta.url))
 
 const AppFilesDir = join(__dirname, '..')
 
 export function appIcon() {
+  // fm: the seal (build/fm/make-tray.py), not Delta's mark
+  if (isVoiceModeBuild()) return join(htmlDistDir(), 'images', 'voicemode.png')
   const iconFormat = process.platform === 'win32' ? '.ico' : '.png'
   return `${join(htmlDistDir(), 'images', 'deltachat' + iconFormat)}`
 }
@@ -76,7 +80,10 @@ export function getTempDir() {
   // if multiple users use the same tmp dir
   const uid = process.getuid?.()
   const suffix = uid !== undefined ? `-${uid}` : ''
-  return join(app.getPath('temp'), `chat.delta.desktop-temp${suffix}`)
+  // fm: its own name, since each app empties its temp dir at start
+  // (cleanup_temp_dir.ts) and would delete the other's draft files
+  const name = isVoiceModeBuild() ? 'dev.voicemode.mac' : 'chat.delta.desktop'
+  return join(app.getPath('temp'), `${name}-temp${suffix}`)
 }
 
 export const supportedURISchemes = [
@@ -84,6 +91,8 @@ export const supportedURISchemes = [
   'MAILTO:',
   'DCACCOUNT:',
   'DCLOGIN:',
+  // fm: from the invite page's button. Linux and Windows hand it over in argv
+  ...(isVoiceModeBuild() ? [`${fmInviteScheme}:`] : []),
 ]
 
 /// Files that the main window is allowed access over the file protocol

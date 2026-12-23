@@ -7,7 +7,7 @@ export function getDefaultState(): DesktopSettingsType {
   return {
     bounds: {},
     HTMLEmailWindowBounds: undefined,
-    enterKeySends: false,
+    enterKeySends: true, // fm: a new line at Enter left a first hello unsent, as a draft
     notifications: true,
     showNotificationContent: true,
     locale: null, // if this is null, the system chooses the system language that electron reports

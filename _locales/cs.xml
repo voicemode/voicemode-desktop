@@ -53,7 +53,7 @@
     <!-- Adjective "smth is muted". used to describe a muted or silenced chat, that e.g. does not make noise or cause notifications -->
     <string name="muted">Ztlumeno</string>
     <string name="ephemeral_messages">Mizející zprávy</string>
-    <string name="ephemeral_messages_hint">Volba platí pro všechny členy tohoto chatu, kteří používají Delta Chat; stále ale mohou kopírovat, ukládat a přeposílat zprávy nebo používat jiné e-mailové klienty, které tuto volbu nerespektují.</string>
+    <string name="ephemeral_messages_hint">Volba platí pro všechny členy tohoto chatu, kteří používají VoiceMode; stále ale mohou kopírovat, ukládat a přeposílat zprávy nebo používat jiné e-mailové klienty, které tuto volbu nerespektují.</string>
     <string name="save">Uložit</string>
     <string name="chat">Chat</string>
     <string name="media">Multimédia</string>
@@ -544,15 +544,15 @@
     <string name="multidevice_title">Přidat další zařízení</string>
     <string name="multidevice_same_network_hint">Ujistěte se, že jsou obě zařízení na stejné Wi-Fi či síti</string>
     <string name="multidevice_this_creates_a_qr_code">Tímto bude vytvořen QR kód, který můžete naskenovat dalším zařízením ke zkopírování profilu.\n\nUjistěte se, že následující obrazovku neuvidí žádný nechtěný přihlížející či kamera.</string>
-    <string name="multidevice_install_dc_on_other_device">Nainstalujte si Delta Chat do druhého zařízení (https://get.delta.chat)</string>
+    <string name="multidevice_install_dc_on_other_device">Nainstalujte si VoiceMode do druhého zařízení</string>
     <!-- "I Already Have a Profile / Add as Second Device” should be the same text as defined by the keys onboarding_alternative_logins and multidevice_receiver_title -->
-    <string name="multidevice_tap_scan_on_other_device">Spusťte Delta Chat, klepněte na „Již mám svůj profil / Přidat jako další zařízení“ a naskenujte následující kód</string>
+    <string name="multidevice_tap_scan_on_other_device">Spusťte VoiceMode, klepněte na „Již mám svůj profil / Přidat jako další zařízení“ a naskenujte následující kód</string>
     <!-- Shown inside a "QR code card" with very limited space; please formulate the text as short as possible therefore. The placeholder will be replaced by the profile name eg. "Scan to set up second device for Alice" -->
     <string name="multidevice_qr_subtitle">Pro připojení zařízení k %1$s naskenujte</string>
     <string name="multidevice_receiver_title">Přidat jako další zařízení</string>
     <string name="multidevice_open_settings_on_other_device">Na hlavním zařízení, otevřete \"Nastavení / Přidat další zařízení\" a naskenujte kód, který se na něm zobrazí</string>
     <string name="multidevice_receiver_scanning_ask">Přejete si zkopírovat profil z jiného zařízení na toto?</string>
-    <string name="multidevice_receiver_needs_update">Profil, který se chystáte importovat, je z novější verze aplikace Delta Chat.\n\nAby bylo možné pokračovat v nastavování tohoto zařízení, aktualizujte na něm prosím Delta Chat na nejnovější verzi.</string>
+    <string name="multidevice_receiver_needs_update">Profil, který se chystáte importovat, je z novější verze aplikace VoiceMode.\n\nAby bylo možné pokračovat v nastavování tohoto zařízení, aktualizujte na něm prosím VoiceMode na nejnovější verzi.</string>
     <string name="multidevice_abort">Přerušit nastavování dalšího zařízení?</string>
     <string name="multidevice_abort_will_invalidate_copied_qr">Tímto bude zneplatněn QR kód zkopírovaný ve schránce.</string>
     <string name="multidevice_transfer_done_devicemsg">ℹ️ Profil byl přenesen na další zařízení.</string>
@@ -606,7 +606,7 @@
     <!-- Question shown when group's/channel's QR code is scanned from onboarding screen -->
     <string name="instant_onboarding_confirm_group">Přejete si založit nový profil a připojit se k chatovací skupině \"%1$s\"?</string>
 
-    <string name="welcome_chat_over_email">Zabezpečený decentralizovaný chat</string>
+    <string name="welcome_chat_over_email">Talk to your agents</string>
     <string name="scan_invitation_code">Naskenovat kód pozvánky</string>
     <string name="login_inbox">Příchozí</string>
     <string name="login_imap_login">IMAP uživatelské jméno</string>
@@ -887,7 +887,7 @@
     <string name="devicemsg_self_deleted">Smazali jste chat „Uložené zprávy“.\n\nℹ️ Chcete-li znovu použít funkci „Uložené zprávy“, založte nový chat sami se sebou.</string>
     <!-- %1%s will be replaced by date and time in some human-readable format -->
     <string name="devicemsg_bad_time">⚠️ Datum a čas na vašem zařízení se zdají být nepřesné (%1$s).\n\nUpravte si čas ⏰🔧, abyste mohli přijímat své zprávy.</string>
-    <string name="devicemsg_update_reminder">⚠️ Vaše verze Delta Chatu může být zastaralá.\n\nTo může způsobit problémy, protože vaši partneři v chatu používají novější verze – a vám chybí nejnovější funkce 😳\nAktualizace najdete na https://get.delta.chat nebo v obchodě s aplikacemi.</string>
+    <string name="devicemsg_update_reminder">⚠️ Vaše verze VoiceModeu může být zastaralá.\n\nTo může způsobit problémy, protože vaši partneři v chatu používají novější verze – a vám chybí nejnovější funkce 😳\nAktualizace najdete na https://voicemode.dev nebo v obchodě s aplikacemi.</string>
 
     <!-- Some options as "Add Second Device" or "Backup" may require the system PIN/Fingerprint/Gesture/Etc. to be entered in a system dialog. This hint is added to the system dialog, below a title as "Add Second Device" or "Backup". -->
     <string name="enter_system_secret_to_continue">Pro pokračování odemkněte</string>
@@ -971,7 +971,7 @@
     <string name="ImageEditorHud_flip">Zrcadlení</string>
     <string name="ImageEditorHud_rotate">Otočení</string>
 
-    <string name="welcome_desktop">Vítejte v aplikaci Delta Chat</string>
+    <string name="welcome_desktop">Vítejte v aplikaci VoiceMode</string>
     <string name="global_menu_preferences_language_desktop">Jazyk</string>
     <!-- The "File" menu in desktop apps. For referring to a file or document object (manual.pdf, readme.txt and so on), see the strings "file" or "files" -->
     <string name="global_menu_file_desktop">Soubor</string>
@@ -990,8 +990,8 @@
     <string name="delta_chat_homepage">Domovská stránka Delta Chat</string>
     <string name="contribute">Přispět</string>
     <string name="global_menu_help_report_desktop">Nahlásit problém</string>
-    <string name="global_menu_help_about_desktop">O aplikaci Delta Chat</string>
-    <string name="global_menu_file_open_desktop">Otevřít Delta Chat</string>
+    <string name="global_menu_help_about_desktop">O aplikaci VoiceMode</string>
+    <string name="global_menu_file_open_desktop">Otevřít VoiceMode</string>
     <string name="global_menu_minimize_to_tray">Minimalizovat</string>
     <string name="no_chat_selected_suggestion_desktop">Vybrat chat nebo vytvořit nový</string>
     <string name="write_message_desktop">Napište zprávu</string>
@@ -1010,7 +1010,7 @@
     <string name="message_detail_received_desktop">přijato</string>
     <string name="menu.view.developer.open.log.folder">Otevřít složku protokolu</string>
     <string name="menu.view.developer.open.current.log.file">Otevřít stávající soubor s protokolem</string>
-    <string name="explain_desktop_minimized_disabled_tray_pref" tools:ignore="TypographyDashes">Ikonu na panelu nelze deaktivovat, protože Delta Chat byl spuštěn s volbou --minimized.</string>
+    <string name="explain_desktop_minimized_disabled_tray_pref" tools:ignore="TypographyDashes">Ikonu na panelu nelze deaktivovat, protože VoiceMode byl spuštěn s volbou --minimized.</string>
     <string name="show_window">Zobrazit okno</string>
     <!-- title of the "keybindings" dialog (for the keybindings names as such, where possible the normal command strings are used) -->
     <string name="keybindings">Klávesové zkratky</string>

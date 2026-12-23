@@ -1,3 +1,5 @@
+import { toCoreInvite } from './fmInvite.js'
+
 export function truncateText(text: string, max_len: number) {
   if (text.length > max_len) {
     return text.slice(0, max_len) + '…'
@@ -12,8 +14,9 @@ export function truncateText(text: string, max_len: number) {
  * - https://github.com/deltachat/interface/blob/main/uri-schemes.md#invite-links-httpsideltachat-
  */
 export function isInviteLink(url: string) {
+  const link = toCoreInvite(url) // fm: ours too
   return (
-    url.toLowerCase().startsWith('https://i.delta.chat/') && url.includes('#')
+    link.toLowerCase().startsWith('https://i.delta.chat/') && link.includes('#')
   )
 }
 

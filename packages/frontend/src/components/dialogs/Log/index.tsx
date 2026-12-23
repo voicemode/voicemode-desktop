@@ -178,7 +178,7 @@ export function LogDialog({ onClose }: DialogProps) {
       // IDEA: import support contact vcard and pass a parameter to display it on top?
       openDialog(WebxdcSaveToChatDialog, {
         file: {
-          file_name: `deltachat_desktop_log_${new Date().toUTCString().replaceAll(' ', '_')}.log.txt`,
+          file_name: `voicemode_log_${new Date().toUTCString().replaceAll(' ', '_')}.log.txt`,
           file_content: await blobToBase64(new Blob([text])),
         },
         messageText: null,

@@ -1,10 +1,11 @@
+@use '../../ImageBackdrop/gates' as *;
+
 .noAccountSelectedScreen {
   flex-grow: 1;
 }
 
 .background {
-  background-size: cover;
-  background-image: url('./images/backgrounds/petito-moreno.webp');
+  @include closed-gates;
   height: 100vh;
   margin-top: 0px;
 

@@ -1,5 +1,10 @@
 import { C } from '@deltachat/jsonrpc-client'
 
+import { runtime } from '@deltachat-desktop/runtime-interface'
+import {
+  firstFriendCard,
+  firstFriendName,
+} from '@deltachat-desktop/shared/fmFirstFriend'
 import { getLogger } from '@deltachat-desktop/shared/logger'
 import { BackendRemote } from './backend-com'
 
@@ -13,6 +18,8 @@ type StockStrings = {
 export async function updateCoreStrings() {
   log.info('loading core translations')
   const tx = window.static_translate
+  const { agentSetupSupported = false } = runtime.getRuntimeInfo()
+  const card = firstFriendCard('new', agentSetupSupported)
 
   type StockStringsSomeOmited = Omit<
     StockStrings,
@@ -50,7 +57,11 @@ export async function updateCoreStrings() {
     [C.DC_STR_NEW_GROUP_SEND_FIRST_MESSAGE]: tx('chat_new_group_hint'),
     [C.DC_STR_SAVED_MESSAGES]: tx('saved_messages'),
     [C.DC_STR_DEVICE_MESSAGES_HINT]: tx('device_talk_explain'),
-    [C.DC_STR_WELCOME_MESSAGE]: tx('device_talk_welcome_message2'),
+    // fm: a new profile's first message, beside its card
+    [C.DC_STR_WELCOME_MESSAGE]:
+      card === 'operator'
+        ? tx('operator_welcome')
+        : tx('first_friend_welcome', firstFriendName),
     [C.DC_STR_SUBJECT_FOR_NEW_CONTACT]: tx('systemmsg_subject_for_new_contact'),
     [C.DC_STR_FAILED_SENDING_TO]: tx('systemmsg_failed_sending_to'),
     [C.DC_STR_CONFIGURATION_FAILED]: tx('configuration_failed_with_error'),

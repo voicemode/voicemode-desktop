@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useCallback, useContext } from 'react'
 
 import { getLogger } from '@deltachat-desktop/shared/logger'
+import { withoutLogo } from '@deltachat-desktop/shared/fmLogo'
 import { BackendRemote, onDCEvent } from '../../../backend-com'
 import { runtime } from '@deltachat-desktop/runtime-interface'
 import { selectedAccountId } from '../../../ScreenController'
@@ -88,7 +89,8 @@ export function SendBackupDialog({ onClose }: DialogProps) {
       setStage('preparing')
       const transfer = BackendRemote.rpc.provideBackup(accountId)
       const qrCode = await BackendRemote.rpc.getBackupQr(accountId)
-      const qrCodeSvg = await BackendRemote.rpc.createQrSvg(qrCode)
+      // fm: a plain code, without Delta's logo
+      const qrCodeSvg = withoutLogo(await BackendRemote.rpc.createQrSvg(qrCode))
       setQrSvg(qrCodeSvg)
       setQrContent(qrCode)
       setStage('awaiting_scan')
@@ -239,9 +241,9 @@ function SendBackupSteps() {
   return (
     <div className={styles.sendBackupSteps}>
       <ol className={styles.sendBackupStepsList}>
-        <li>{tx('multidevice_install_dc_on_other_device')}</li>
+        <li>{tx('second_device_app')}</li>
         <li>{tx('multidevice_same_network_hint')}</li>
-        <li>{tx('multidevice_tap_scan_on_other_device')}</li>
+        <li>{tx('second_device_scan')}</li>
       </ol>
     </div>
   )

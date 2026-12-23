@@ -9,6 +9,7 @@ import { getLogger } from '@deltachat-desktop/shared/logger.js'
 import { DesktopSettings } from './desktop_settings.js'
 import { tx } from './load-translations.js'
 import { htmlDistDir } from './application-constants.js'
+import { isVoiceModeBuild } from './fm.js'
 import { appName } from '@deltachat-desktop/shared/constants.js'
 
 const __dirname = dirname(fileURLToPath(import.meta.url))
@@ -32,11 +33,23 @@ function TrayImage(): string | NativeImage {
   const trayIconFolder = join(htmlDistDir(), 'images/tray')
   if (process.platform === 'darwin') {
     const image = nativeImage
-      .createFromPath(join(trayIconFolder, 'tray-icon-mac.png'))
+      .createFromPath(
+        join(
+          trayIconFolder,
+          // fm: our seal in the menu bar, not Delta's mark
+          isVoiceModeBuild() ? 'voicemode-mac.png' : 'tray-icon-mac.png'
+        )
+      )
       .resize({ width: 24 })
     image.setTemplateImage(true)
     return image
   } else {
+    if (isVoiceModeBuild()) {
+      return join(
+        trayIconFolder,
+        has_unread ? 'voicemode-unread.png' : 'voicemode.png'
+      )
+    }
     const iconFormat = process.platform === 'win32' ? '.ico' : '.png'
 
     return `${join(

@@ -4,6 +4,7 @@ import { join, dirname } from 'path'
 import { fileURLToPath } from 'url'
 
 import { isAppxSupportedLanguage } from './appx_languages.js'
+import { applyFmVariant } from './fm-variant.js'
 
 const __dirname = dirname(fileURLToPath(import.meta.url))
 
@@ -316,6 +317,9 @@ build['nsis'] = {
 // module.exports = build
 // using this as a js module doesn#t work on windows
 // because electron builder asks windows to open it as file instead of reading it.
+
+// VoiceMode (fm-variant.js): off unless FM_VARIANT is set
+applyFmVariant(build, env)
 
 writeFileSync(
   join(__dirname, '../electron-builder.json5'),

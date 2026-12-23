@@ -9,6 +9,7 @@ import * as mainWindow from './windows/main.js'
 import { getLogger } from '@deltachat-desktop/shared/logger.js'
 import { appName } from '@deltachat-desktop/shared/constants.js'
 import { DesktopSettings } from './desktop_settings.js'
+import { isVoiceModeBuild } from './fm.js'
 
 import { Theme } from '@deltachat-desktop/shared/shared-types.js'
 import {
@@ -81,7 +82,12 @@ export async function loadTheme(
   }
 }
 
+// fm: the VoiceMode build (src/fm.ts) shows Ink & Seal, its own dark theme,
+// where stock Delta Chat follows the system.
 function systemDefault() {
+  if (isVoiceModeBuild()) {
+    return ['dc', 'ink_and_seal']
+  }
   if (nativeTheme.shouldUseDarkColors) {
     return ['dc', 'dark']
   } else {
@@ -122,7 +128,7 @@ export function resolveThemeAddress(address: string): string {
  */
 export async function applyNativeThemeSource(theme_address: string) {
   if (theme_address === 'system') {
-    nativeTheme.themeSource = 'system'
+    nativeTheme.themeSource = isVoiceModeBuild() ? 'dark' : 'system'
     return
   }
   try {
@@ -153,8 +159,7 @@ this is fatal because the user specified it via cli argument.
 If you did not specify this, ask the person which installed ${appName} for you to remove the cli argument again.
 
 If they are not available find the shortcut/.desktop file yourself and edit it to not contain the "--theme" argument.
-Using --theme is for developers and theme creators ONLY and should not be used by normal users
-If you have question or need help, feel free to ask in our forum https://support.delta.chat.`
+Using --theme is for developers and theme creators ONLY and should not be used by normal users`
       )
     }
     DesktopSettings.update({ activeTheme: app.rc['theme'] })

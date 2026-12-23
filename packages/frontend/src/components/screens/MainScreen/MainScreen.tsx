@@ -10,6 +10,7 @@ import { C } from '@deltachat/jsonrpc-client'
 
 import ChatList from '../../chat/ChatList'
 import ConnectivityToast from '../../ConnectivityToast'
+import FirstFriend from '../../FirstFriend'
 import SettingsStoreInstance from '../../../stores/settings'
 import ChatListHeader from './ChatListHeader'
 import { ChatView } from '../../ChatView/ChatView'
@@ -245,6 +246,13 @@ export default function MainScreen({ accountId }: Props) {
             queryStr={queryStr}
             queryChatId={queryChatId}
           />
+          {accountId && (
+            <FirstFriend
+              key={accountId}
+              accountId={accountId}
+              hidden={isSearchActive || showArchivedChats}
+            />
+          )}
           <ChatList
             queryStr={queryStr}
             showArchivedChats={showArchivedChats}

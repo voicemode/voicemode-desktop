@@ -1,4 +1,10 @@
-import React, { useState, useRef, useLayoutEffect, useCallback } from 'react'
+import React, {
+  useState,
+  useRef,
+  useEffect,
+  useLayoutEffect,
+  useCallback,
+} from 'react'
 import classNames from 'classnames'
 
 import Dialog, {
@@ -11,6 +17,8 @@ import FooterActionButton from '../Dialog/FooterActionButton'
 import { QrReader, QrCodeScanRef } from '../QrReader'
 
 import { BackendRemote } from '../../backend-com'
+import { toSharedInvite } from '@deltachat-desktop/shared/fmInvite'
+import { withoutLogo } from '@deltachat-desktop/shared/fmLogo'
 import { getLogger } from '@deltachat-desktop/shared/logger'
 
 import useContextMenu from '../../hooks/useContextMenu'
@@ -101,7 +109,7 @@ export default function QrCode({
 
 export function QrCodeShowQrInner({
   qrCode,
-  qrCodeSVG,
+  qrCodeSVG: coreSVG,
   description,
   onClose,
 }: {
@@ -114,11 +122,28 @@ export function QrCodeShowQrInner({
   const { openDialog } = useDialog()
   const showToast = useToast()
 
+  // fm: the picture holds the link we share. The core's picture holds Delta's
+  // address, so when the link is ours we have a plain code of it drawn instead
+  const shared = toSharedInvite(qrCode)
+  const [sharedSVG, setSharedSVG] = useState<string | undefined>(undefined)
+  useEffect(() => {
+    if (shared === qrCode) return
+    let gone = false
+    BackendRemote.rpc
+      .createQrSvg(shared)
+      .then(svg => !gone && setSharedSVG(withoutLogo(svg)))
+      .catch(error => log.error('no picture of our invite link', error))
+    return () => {
+      gone = true
+    }
+  }, [shared, qrCode])
+  const qrCodeSVG = shared === qrCode ? coreSVG : sharedSVG
+
   const onCopy = () => {
     // Pop up confirmation dialog when clicked instead of copying the link directly
     openDialog(QrCodeCopyConfirmationDialog, {
       message: tx('share_invite_link_explain'),
-      content: qrCode,
+      content: shared,
       copyCb: () => {
         showToast(tx('copied_to_clipboard'))
         onClose()
