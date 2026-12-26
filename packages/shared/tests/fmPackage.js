@@ -204,6 +204,8 @@ describe('/shared/fmPackage', () => {
     expect(first).to.match(/^getUserMedia\(\{video:\w+\|\|!\w+\?!1:\w+,audio:$/)
     // and lets go of it: patches/calls-webapp.sh
     expect(page).to.include('Failed to stop sending the camera')
+    // and it opens the microphone again when that goes away in a call
+    expect(page).to.include('Failed to open the microphone again')
   })
   it('the window and tray pictures the app asks for are there', () => {
     const src = ['application-constants.ts', 'tray.ts']

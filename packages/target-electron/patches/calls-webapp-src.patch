@@ -1,8 +1,8 @@
 diff --git a/src/App.tsx b/src/App.tsx
-index 4043d2e..001ff93 100644
+index 4043d2e..49151a5 100644
 --- a/src/App.tsx
 +++ b/src/App.tsx
-@@ -17,6 +17,13 @@ import MaterialSymbolsScreenShare from "~icons/material-symbols/screen-share";
+@@ -17,6 +17,22 @@ import MaterialSymbolsScreenShare from "~icons/material-symbols/screen-share";
  
  import "./App.css";
  
@@ -13,10 +13,19 @@ index 4043d2e..001ff93 100644
 +  frameRate: { ideal: 30 },
 +};
 +
++/** The name of the microphone the system uses now, if the browser says. */
++async function defaultMicrophoneLabel(): Promise<string | undefined> {
++  const devices = await navigator.mediaDevices.enumerateDevices();
++  return (
++    devices.find((d) => d.kind === "audioinput" && d.deviceId === "default")
++      ?.label || undefined
++  );
++}
++
  export default function App() {
    const [state, setState] = useState<CallState>(CallsManager.initialState);
    const outVidRef = useRef<HTMLVideoElement | null>(null);
-@@ -68,14 +75,12 @@ export default function App() {
+@@ -68,14 +84,12 @@ export default function App() {
      let stream: MediaStream;
      try {
        stream = await navigator.mediaDevices.getUserMedia({
@@ -37,7 +46,7 @@ index 4043d2e..001ff93 100644
          audio: true,
        });
      } catch (error) {
-@@ -106,7 +111,7 @@ export default function App() {
+@@ -106,7 +120,7 @@ export default function App() {
        .forEach((t) => (t.enabled = isOutVideoEnabledRef.current));
  
      return stream;
@@ -46,7 +55,7 @@ index 4043d2e..001ff93 100644
    const [outStream, setOutStream] = useState<MediaStream | null>(null);
    useEffect(() => {
      let outdated = false;
-@@ -115,6 +120,10 @@ export default function App() {
+@@ -115,6 +129,10 @@ export default function App() {
      outStreamPromise.then((s) => {
        if (!outdated) {
          setOutStream(s);
@@ -57,7 +66,7 @@ index 4043d2e..001ff93 100644
        }
      });
  
-@@ -156,9 +165,10 @@ export default function App() {
+@@ -156,9 +174,10 @@ export default function App() {
        setState,
        setRemoteReportedMutedState,
        setIsRelayUsed,
@@ -70,7 +79,7 @@ index 4043d2e..001ff93 100644
  
    useEffect(() => {
      // For debugging.
-@@ -250,6 +260,73 @@ export default function App() {
+@@ -250,6 +269,154 @@ export default function App() {
      };
    }, [outStream, isOutAudioEnabled, isOutVideoEnabled, isScreenSharing]);
  
@@ -141,10 +150,91 @@ index 4043d2e..001ff93 100644
 +    }
 +  }, [manager, outStreamPromise, closeCamera]);
 +
++  // The microphone in use can go away in a call: AirPods taken out, a headset
++  // unplugged. The system moves to another one, but our track has ended, and
++  // the remote would hear nothing of us until the next call. So we open the
++  // default microphone again when ours ends, and when the default changes.
++  const [microphone, setMicrophone] = useState<MediaStreamTrack | null>(null);
++  const microphoneLabelRef = useRef<string | undefined>(undefined);
++  useEffect(() => {
++    const [track] = outStream?.getAudioTracks() ?? [];
++    if (track == undefined) {
++      return;
++    }
++    setMicrophone(track);
++    defaultMicrophoneLabel().then((l) => (microphoneLabelRef.current = l));
++  }, [outStream]);
++  const isOpeningMicrophoneRef = useRef(false);
++  const openMicrophoneAgainRef = useRef(false);
++  const openMicrophoneAgain = useCallback(async () => {
++    if (isOpeningMicrophoneRef.current) {
++      // Something changed once more while we were opening it: look again.
++      openMicrophoneAgainRef.current = true;
++      return;
++    }
++    isOpeningMicrophoneRef.current = true;
++    try {
++      do {
++        openMicrophoneAgainRef.current = false;
++        const stream = await outStreamPromise;
++        const [old] = stream.getAudioTracks();
++        const label = await defaultMicrophoneLabel();
++        if (
++          old == undefined ||
++          (old.readyState !== "ended" &&
++            (label == undefined ||
++              microphoneLabelRef.current == undefined ||
++              label === microphoneLabelRef.current))
++        ) {
++          // Ours is alive, and it is still the one the system uses.
++          continue;
++        }
++        // Sound alone: this must never open the camera.
++        const micStream = await navigator.mediaDevices.getUserMedia({
++          audio: true,
++        });
++        const [track] = micStream.getAudioTracks();
++        // A call that was muted stays muted.
++        track.enabled = isOutAudioEnabledRef.current;
++        stream.getAudioTracks().forEach((t) => {
++          stream.removeTrack(t);
++          t.stop();
++        });
++        stream.addTrack(track);
++        await manager.replaceOutgoingAudioTrack(track);
++        microphoneLabelRef.current = await defaultMicrophoneLabel();
++        setMicrophone(track);
++      } while (openMicrophoneAgainRef.current);
++    } catch (error) {
++      // We keep what we have, and look again at the next change of devices.
++      console.error("Failed to open the microphone again", error);
++    } finally {
++      isOpeningMicrophoneRef.current = false;
++    }
++  }, [manager, outStreamPromise]);
++  useEffect(() => {
++    if (microphone == null) {
++      return;
++    }
++    // Not fired by our own `stop()`: the system took the device away.
++    microphone.addEventListener("ended", openMicrophoneAgain);
++    navigator.mediaDevices.addEventListener(
++      "devicechange",
++      openMicrophoneAgain,
++    );
++    return () => {
++      microphone.removeEventListener("ended", openMicrophoneAgain);
++      navigator.mediaDevices.removeEventListener(
++        "devicechange",
++        openMicrophoneAgain,
++      );
++    };
++  }, [microphone, openMicrophoneAgain]);
++
    // Prevents opening a second picker while the first one is still open,
    // which would leave the first screen capture running with no way to stop it.
    const isStartingScreenShareRef = useRef(false);
-@@ -288,27 +365,25 @@ export default function App() {
+@@ -288,27 +455,25 @@ export default function App() {
        // Camera and screen are mutually exclusive video sources.
        // Turn the camera off, so that it doesn't come back
        setIsOutVideoEnabled(false);
@@ -178,7 +268,7 @@ index 4043d2e..001ff93 100644
  
    // E.g. the user clicked "Stop sharing" in the browser or OS UI.
    useEffect(() => {
-@@ -322,9 +397,8 @@ export default function App() {
+@@ -322,9 +487,8 @@ export default function App() {
  
    const outStreamHasAudioTrack =
      outStream == undefined || outStream.getAudioTracks().length >= 1;
@@ -190,7 +280,7 @@ index 4043d2e..001ff93 100644
  
    const acceptCall: null | (() => void) =
      state === "promptingUserToAcceptCall" ? () => manager.acceptCall() : null;
-@@ -388,7 +462,11 @@ export default function App() {
+@@ -388,7 +552,11 @@ export default function App() {
      isOutAudioEnabled && outStreamHasAudioTrack
        ? "Mute microphone"
        : "Unmute microphone";
@@ -203,7 +293,7 @@ index 4043d2e..001ff93 100644
    const toggleScreenShareLabel = isScreenSharing
      ? "Stop sharing screen"
      : "Share screen";
-@@ -430,7 +508,11 @@ export default function App() {
+@@ -430,7 +598,11 @@ export default function App() {
            )}
          </div>
  
@@ -216,7 +306,7 @@ index 4043d2e..001ff93 100644
        </div>
        <div
          style={{
-@@ -482,19 +564,19 @@ export default function App() {
+@@ -482,19 +654,19 @@ export default function App() {
              <MaterialSymbolsMicOff />
            )}
          </Button>
@@ -268,7 +358,7 @@ index 923a3bb..ae56a7b 100644
          poster="data:image/gif;base64,R0lGODlhAQABAIAAAP///wAAACH5BAEAAAAALAAAAAABAAEAAAICRAEAOw=="
          style={{
 diff --git a/src/lib/calls.ts b/src/lib/calls.ts
-index 597b6d6..e968946 100644
+index 597b6d6..a8eaeaa 100644
 --- a/src/lib/calls.ts
 +++ b/src/lib/calls.ts
 @@ -59,6 +59,10 @@ export class CallsManager {
@@ -308,7 +398,7 @@ index 597b6d6..e968946 100644
      this.peerConnection.setLocalDescription(
        await this.peerConnection.createOffer(),
      );
-@@ -446,8 +453,14 @@ export class CallsManager {
+@@ -446,14 +453,40 @@ export class CallsManager {
     * Replace the video track that we send to the remote,
     * without renegotiation.
     * `null` stops sending video.
@@ -323,3 +413,29 @@ index 597b6d6..e968946 100644
      if (this.videoTransceiver == undefined) {
        throw new Error("cannot replace video track: no video transceiver yet");
      }
+     await this.videoTransceiver.sender.replaceTrack(track);
+   }
+ 
++  /**
++   * Replace the audio track that we send to the remote,
++   * without renegotiation: the microphone has changed.
++   *
++   * Before the call has started this does nothing:
++   * the call will start with the tracks that `outStream` has by then.
++   */
++  async replaceOutgoingAudioTrack(track: MediaStreamTrack) {
++    if (!this.outStreamAdded) {
++      return;
++    }
++    const sender = this.peerConnection
++      .getTransceivers()
++      .find((t) => t.receiver.track.kind === "audio")?.sender;
++    if (sender == undefined) {
++      throw new Error("cannot replace audio track: no audio transceiver");
++    }
++    await sender.replaceTrack(track);
++  }
++
+   getState() {
+     return this.state;
+   }

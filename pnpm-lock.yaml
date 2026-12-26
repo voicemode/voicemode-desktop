@@ -61,7 +61,7 @@ overrides:
   '@xmldom/xmldom@>=0.8.0 <=0.8.14': ^0.8.15
 
 patchedDependencies:
-  '@deltachat/calls-webapp@1.0.1': 6ec854d6304b03756f7524f7218838a9b19fa25e966f964475e8eb4be4238e70
+  '@deltachat/calls-webapp@1.0.1': 6b61913e85874055165706b3194c3c30aae1755cba46c8f0af69727ddc10226d
   react-filerobot-image-editor@5.0.0-beta.159: ded5306135fcf3ed2b1f9b1c61254d8053e7d8368eb24795867a3b7be6e331de
 
 importers:
@@ -385,7 +385,7 @@ importers:
     dependencies:
       '@deltachat/calls-webapp':
         specifier: 'catalog:'
-        version: 1.0.1(patch_hash=6ec854d6304b03756f7524f7218838a9b19fa25e966f964475e8eb4be4238e70)
+        version: 1.0.1(patch_hash=6b61913e85874055165706b3194c3c30aae1755cba46c8f0af69727ddc10226d)
       '@deltachat/jsonrpc-client':
         specifier: 'catalog:'
         version: 2.69.0(ws@8.21.0)
@@ -4313,7 +4313,7 @@ snapshots:
     dependencies:
       '@jridgewell/trace-mapping': 0.3.9
 
-  '@deltachat/calls-webapp@1.0.1(patch_hash=6ec854d6304b03756f7524f7218838a9b19fa25e966f964475e8eb4be4238e70)':
+  '@deltachat/calls-webapp@1.0.1(patch_hash=6b61913e85874055165706b3194c3c30aae1755cba46c8f0af69727ddc10226d)':
     dependencies:
       preact: 11.3.0
     transitivePeerDependencies:
