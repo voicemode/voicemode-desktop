@@ -1098,7 +1098,7 @@
     <string name="delta_chat_homepage">Delta Chat-en hasiera orria</string>
     <string name="contribute">Lagundu</string>
     <string name="global_menu_help_report_desktop">Eman arazo baten berri</string>
-    <string name="global_menu_help_about_desktop">VoiceMode-i buruz</string>
+    <string name="global_menu_help_about_desktop">VoiceMode Desktop-i buruz</string>
     <string name="global_menu_file_open_desktop">Ireki VoiceMode</string>
     <string name="global_menu_minimize_to_tray">Txikitu</string>
     <string name="no_account_selected">Aukeratu profil bat profil berria sortzeko</string>

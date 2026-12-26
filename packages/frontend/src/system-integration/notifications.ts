@@ -187,7 +187,8 @@ export function shouldShowOSNotificationForCurrentChat() {
   // This is also important e.g. for OS'es "focus mode",
   // OS notifications know how to respect it,
   // and we should not play extra sounds unnecessarily.
-  return !document.hasFocus()
+  // fm: nor is a message seen that comes behind another tab of its chat
+  return !document.hasFocus() || window.__chatCovered === true
 }
 
 async function showNotification(

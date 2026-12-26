@@ -46,9 +46,9 @@ describe('/shared/fmInvite', () => {
     }
     expect(toCoreInvite(CORE)).to.equal(CORE)
   })
-  it('a shared link is ours only once it is switched on, and comes back', () => {
-    // when i.voicemode.dev answers, SHARE_OURS and this line change together
-    expect(toSharedInvite(CORE)).to.equal(CORE)
+  it('what a person shares is at our address, and comes back', () => {
+    expect(toSharedInvite(CORE)).to.equal(`https://i.voicemode.dev/#${DATA}`)
+    expect(toSharedInvite(CORE, false)).to.equal(CORE)
     const ours = toSharedInvite(CORE, true)
     expect(ours).to.equal(`https://i.voicemode.dev/#${DATA}`)
     expect(toCoreInvite(ours)).to.equal(CORE)
@@ -70,8 +70,10 @@ describe('/shared/fmInvite', () => {
     const dialog = read('frontend/src/components/dialogs/QrCode.tsx')
     expect(dialog).to.include('content: shared,')
     expect(dialog).to.match(/\.createQrSvg\(shared\)/)
-    expect(dialog).to.include(
-      'const qrCodeSVG = shared === qrCode ? coreSVG : sharedSVG'
+    // the core's card goes out as it is only when its link is the one we share,
+    // and no code of an earlier link is shown
+    expect(dialog).to.match(
+      /if \(shared === qrCode \|\| !coreSVG\) return coreSVG\s+if \(drawn\?\.link !== shared\) return undefined\s+return cardWithCode\(coreSVG, drawn\.svg\) \?\? drawn\.svg/
     )
   })
   it('no screen sends a person to Delta for money or a server', () => {

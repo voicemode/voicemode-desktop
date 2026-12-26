@@ -1132,7 +1132,7 @@
     <string name="delta_chat_homepage">Página de inicio de Delta Chat</string>
     <string name="contribute">Contribuir</string>
     <string name="global_menu_help_report_desktop">Reportar un problema</string>
-    <string name="global_menu_help_about_desktop">Sobre VoiceMode</string>
+    <string name="global_menu_help_about_desktop">Sobre VoiceMode Desktop</string>
     <string name="global_menu_file_open_desktop">Abrir VoiceMode</string>
     <string name="global_menu_minimize_to_tray">Minimizar</string>
     <string name="no_account_selected">Selecciona un perfil o crea uno nuevo</string>

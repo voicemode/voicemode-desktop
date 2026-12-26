@@ -8,9 +8,26 @@ import { BrowserWindow } from 'electron/main'
 import rc from './rc.js'
 import contextMenu from './electron-context-menu.js'
 import { appx, initIsWindowsStorePackageVar } from './isAppx.js'
-import { isVoiceModeBuild } from './fm.js'
+import { isGivenOut, isVoiceModeBuild } from './fm.js'
 import { getHelpMenu } from './help_menu.js'
 import { initialisePowerMonitor } from './resume_from_sleep.js'
+
+// fm: with one of these switches, the program that starts VoiceMode sits inside
+// it: the chats, and the microphone that macOS allowed to VoiceMode. They are
+// Chromium's, and no fuse covers them (build/fm/mac-release.sh).
+const takenOver = [
+  'remote-debugging-port',
+  'remote-debugging-pipe',
+  'browser-subprocess-path',
+  'renderer-cmd-prefix',
+  'utility-cmd-prefix',
+  'gpu-launcher',
+].find(name => rawApp.commandLine.hasSwitch(name))
+if (takenOver && isGivenOut()) {
+  // eslint-disable-next-line no-console
+  console.error(`VoiceMode does not start with --${takenOver}`)
+  process.exit(3)
+}
 
 // Hardening: prohibit all DNS queries
 // The `^NOTFOUND` string is here:
@@ -173,6 +190,11 @@ import {
   WEBXDC_PARTITION_PREFIX,
   webxdcStartUpCleanup,
 } from './deltachat/webxdc.js'
+import {
+  contentsCreated,
+  guestAttached,
+  mayAttach,
+} from './deltachat/webxdc-tab.js'
 import { openExternalWhitelistedOrPromptToCopy } from './deltachat/link-clicks.js'
 import {
   cleanupDraftTempDir,
@@ -458,7 +480,11 @@ app.on('web-contents-created', (_ev, contents) => {
     let preventOpeningLinkClickDialogs = false
 
     const webxdcOpenUrl = async (url: string) => {
-      const win = BrowserWindow.fromWebContents(contents)
+      const win =
+        BrowserWindow.fromWebContents(contents) ??
+        // fm: an app in a tab of the main window
+        (contents.hostWebContents &&
+          BrowserWindow.fromWebContents(contents.hostWebContents))
       if (win == null) {
         log.error(
           'Failed to handle WebXDC link: WebContents is not associated with a Window'
@@ -628,9 +654,16 @@ app.on('web-contents-created', (_ev, contents) => {
   // Prevent webview tags from being created,
   // if you need them make sure to read https://www.electronjs.org/docs/latest/tutorial/security#12-verify-webview-options-before-creation
   // to not indroduce security risks
-  contents.on('will-attach-webview', (event, _webPreferences, _params) => {
-    event.preventDefault()
+  // fm: one is let in, an agent's app in a tab, see webxdc-tab.ts
+  contentsCreated(contents)
+  contents.on('will-attach-webview', (event, webPreferences, params) => {
+    const isMainWindow = contents === mainWindow.window?.webContents
+    if (!mayAttach(isMainWindow, webPreferences, params)) {
+      log.warn('refused a webview tag')
+      event.preventDefault()
+    }
   })
+  contents.on('did-attach-webview', (_event, guest) => guestAttached(guest))
 })
 
 contextMenu()

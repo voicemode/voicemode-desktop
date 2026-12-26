@@ -1,6 +1,6 @@
 import rc from 'rc'
 import { parseArgs } from 'node:util'
-import { isVoiceModeBuild } from './fm.js'
+import { isGivenOut, isVoiceModeBuild } from './fm.js'
 import type { RC_Config } from '@deltachat-desktop/shared/shared-types.js'
 
 type ElectronRcConfig = RC_Config & {
@@ -60,6 +60,13 @@ if (config['allow-unsafe-core-replacement']) {
     '--allow-unsafe-core-replacement is deprecated, use --allow-custom-rpc-server-path instead'
   )
   config['allow-custom-rpc-server-path'] = true
+}
+
+// fm: the core holds the chats and may use the microphone, so an app that
+// people get starts its own and no other. It ends for nobody over this: an old
+// rc file must not keep a person out of their chats.
+if (isGivenOut()) {
+  config['allow-custom-rpc-server-path'] = false
 }
 
 if (config.devmode) {

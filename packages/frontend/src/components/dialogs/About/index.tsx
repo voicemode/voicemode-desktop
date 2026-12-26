@@ -37,7 +37,7 @@ export default function About({ onClose }: DialogProps) {
   }
 
   const runtimeInfo = runtime.getRuntimeInfo()
-  const { VERSION, GIT_REF } = runtimeInfo.buildInfo
+  const { VERSION, DELTA_VERSION, GIT_REF } = runtimeInfo.buildInfo
 
   let edition = '' // electron is default, so don't show it
   if (runtime.constructor.name !== 'ElectronRuntime') {
@@ -55,7 +55,8 @@ export default function About({ onClose }: DialogProps) {
           <div className={styles.aboutContent}>
             <img src='./images/intro1.png' />
             <h1 className={styles.appName}>
-              {appName} {edition}
+              {/* fm: the product's name, as on voicemode.dev; the app is VoiceMode */}
+              {appName} Desktop {edition}
             </h1>
             <div>
               v{VERSION}
@@ -69,8 +70,8 @@ export default function About({ onClose }: DialogProps) {
             <div>
               {/* fm: the notice our build owes Delta Chat, and its licence */}
               <small>
-                Based on Delta Chat, © merlinux GmbH and contributors, under the
-                GNU General Public License 3.0 or later
+                Based on Delta Chat {DELTA_VERSION}, © merlinux GmbH and
+                contributors, under the GNU General Public License 3.0 or later
               </small>
               <br />
               <ClickableLink href={'https://delta.chat'}>

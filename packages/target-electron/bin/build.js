@@ -27,6 +27,9 @@ await build({
   define: {
     BUILD_INFO_JSON_STRING: `"${BuildInfoString.replace(/"/g, '\\"')}"`,
     'process.env.NODE_ENV': isProduction ? '"production"' : '"development"',
+    // fm: fixed here, at the build: whoever starts the app has no say in it
+    'process.env.FM_TEST_BUILD':
+      process.env['FM_TEST_BUILD'] === '1' ? 'true' : 'false',
   },
 })
 

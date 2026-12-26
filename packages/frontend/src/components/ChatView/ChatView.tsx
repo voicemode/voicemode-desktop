@@ -4,7 +4,9 @@ import React, {
   useContext,
   useEffect,
   useId,
+  useLayoutEffect,
   useMemo,
+  useRef,
   useState,
 } from 'react'
 import { C } from '@deltachat/jsonrpc-client'
@@ -26,7 +28,9 @@ import useTranslationFunction from '../../hooks/useTranslationFunction'
 import { selectedAccountId } from '../../ScreenController'
 import { openGuideWebxdc, openMapWebxdc } from '../../system-integration/webxdc'
 import { ScreenContext } from '../../contexts/ScreenContext'
+import type { ScrollToMessage } from '../../stores/chat/chat_view_reducer'
 import MediaView from '../dialogs/MediaView'
+import Gallery from '../Gallery'
 
 import type { T } from '@deltachat/jsonrpc-client'
 import { runtime } from '@deltachat-desktop/runtime-interface'
@@ -41,18 +45,33 @@ import {
   useMessageFocusAndMultiselectContextValue,
 } from '../message/focusAndMultiselect'
 import { useMessageList } from '../../stores/messagelist'
+import {
+  callPlace,
+  contactTabs,
+  mediaPlace,
+  hasRow,
+  tabOfKey,
+  type ContactTab,
+} from '@deltachat-desktop/shared/contactTabs'
+import { AppTab, ContactTabsRow } from './ContactTabs'
+import { useContactTabs } from './useContactTabs'
+import { letFilesThrough, onTabKey } from './appInTab'
+import { canCall } from '../composer/Soundwave'
 
 const log = getLogger('ChatView')
 
 export function ChatView(
   props: Omit<
     Parameters<typeof ChatViewInner>[0],
-    'accountId' | 'chatWithLinger'
+    'accountId' | 'chatWithLinger' | 'layer'
   > & {
     accountId: T.Account['id'] | undefined
   }
 ) {
   const { chatWithLinger } = useChat()
+  /** fm: where the tags of the apps in tabs lie, see appInTab.ts */
+  const [layer, setLayer] = useState<HTMLElement | null>(null)
+  useEffect(letFilesThrough, [])
   return (
     <section
       role='region'
@@ -73,6 +92,7 @@ export function ChatView(
           key={`${props.accountId}_${chatWithLinger.id}`}
           {...(props as typeof props & { accountId: typeof props.accountId })}
           chatWithLinger={chatWithLinger}
+          layer={layer}
         />
       ) : (
         <>
@@ -82,14 +102,17 @@ export function ChatView(
           <NoChatSelected />
         </>
       )}
+      <div ref={setLayer} className={styles.appLayer} />
     </section>
   )
 }
 export function ChatViewInner({
   accountId,
   chatWithLinger,
+  layer,
 }: {
   accountId: number
+  layer: HTMLElement | null
   chatWithLinger: NonNullable<ReturnType<typeof useChat>['chatWithLinger']>
 }) {
   const tx = useTranslationFunction()
@@ -109,9 +132,116 @@ export function ChatViewInner({
   const numSelectedMessages = focusAndMultiselectContextValue.selectedItems.size
   const showMessageMultiselectCounter = numSelectedMessages > 0
 
+  // fm: the tabs of a chat with an agent
+  const apps = useContactTabs(accountId, chatWithLinger)
+  const [tab, setTab] = useState<ContactTab>('chat')
+  /** the ones that were in front once: their apps run on behind the others */
+  const [begun, setBegun] = useState<ContactTab[]>([])
+  /** Chat is to show its newest message when it comes to the front again */
+  const toBottom = useRef(false)
+  /** Chat is to show this message when it comes to the front. The list's own
+   * jump moved nothing: behind another tab the list is not laid out. */
+  const toMessage = useRef<ScrollToMessage | null>(null)
+  const selectTab = useCallback((next: ContactTab) => {
+    const list = document.querySelector('#message-list')
+    // not laid out under another tab: then it has no height
+    if (next !== 'chat' && list && list.clientHeight > 0) {
+      toBottom.current =
+        list.scrollHeight - list.scrollTop - list.clientHeight < 20
+      toMessage.current = null
+    }
+    setTab(next)
+    setBegun(before => (before.includes(next) ? before : [...before, next]))
+  }, [])
+  useLayoutEffect(() => {
+    const list = document.querySelector('#message-list')
+    if (tab !== 'chat' || !list) {
+      return
+    }
+    if (toBottom.current) {
+      toBottom.current = false
+      list.scrollTop = list.scrollHeight
+    }
+    if (toMessage.current) {
+      const { msgId, scrollIntoViewArg, focus } = toMessage.current
+      toMessage.current = null
+      const message = document.getElementById(String(msgId))
+      message?.scrollIntoView(scrollIntoViewArg)
+      if (focus) {
+        message?.querySelector<HTMLElement>('.roving-tabindex')?.focus()
+      }
+    }
+  }, [tab])
+  const tabs = apps === null ? [] : contactTabs(apps.facts, tab)
+  const showTabs = hasRow(tabs, tab)
+  const row = showTabs ? tabs.join(' ') : ''
+  useEffect(() => {
+    if (row === '') {
+      return
+    }
+    const toPlace = (place: number) => {
+      const next = row.split(' ')[place] as ContactTab | undefined
+      if (next && !document.querySelector('dialog:modal')) {
+        selectTab(next)
+      }
+    }
+    const onKeyDown = (ev: KeyboardEvent) => {
+      const place = tabOfKey(
+        {
+          key: ev.key,
+          meta: ev.metaKey,
+          control: ev.ctrlKey,
+          alt: ev.altKey,
+          shift: ev.shiftKey,
+        },
+        runtime.getRuntimeInfo().isMac
+      )
+      if (place !== null) {
+        ev.preventDefault()
+        toPlace(place)
+      }
+    }
+    window.addEventListener('keydown', onKeyDown)
+    // pressed while the app in the tab has the keys
+    onTabKey(toPlace)
+    return () => {
+      window.removeEventListener('keydown', onKeyDown)
+      onTabKey(undefined)
+    }
+  }, [row, selectTab])
+  useEffect(() => {
+    window.__chatCovered = tab !== 'chat'
+    return () => {
+      window.__chatCovered = false
+    }
+  }, [tab])
+  // A search, a quote or a notification leads to a message: it is in Chat.
+  // The list also goes to a message that was just sent, and marks that one
+  // with no highlight: whoever writes in Session stays there.
+  const { scrollTo } = messageListData.state.viewState
+  useEffect(() => {
+    if (scrollTo?.type !== 'scrollToMessage') {
+      return
+    }
+    if (scrollTo.highlight) {
+      toBottom.current = false
+      if (document.querySelector('#message-list')?.clientHeight === 0) {
+        toMessage.current = scrollTo
+      }
+      setTab('chat')
+    } else {
+      toBottom.current = true
+    }
+  }, [scrollTo])
+
   return (
     <>
-      <nav className={styles.chatNavbar} data-tauri-drag-region>
+      <nav
+        className={classNames(styles.chatNavbar, {
+          [styles.withTabs]: showTabs,
+        })}
+        data-tauri-drag-region
+      >
         {smallScreenMode && (
           <span data-no-drag-region>
             <Button
@@ -146,7 +276,16 @@ export function ChatViewInner({
             </>
           )}
         </div>
-        {chatWithLinger && <ChatNavButtons chat={chatWithLinger} />}
+        {showTabs && (
+          <ContactTabsRow tabs={tabs} current={tab} onSelect={selectTab} />
+        )}
+        {chatWithLinger && (
+          <ChatNavButtons
+            chat={chatWithLinger}
+            hasGuideTab={showTabs && tabs.includes('guide')}
+            hasRow={showTabs}
+          />
+        )}
       </nav>
       <RecoverableCrashScreen reset_on_change_key={chatWithLinger.id}>
         <MessageMultiselectContext.Provider
@@ -156,6 +295,36 @@ export function ChatViewInner({
             accountId={accountId}
             chat={chatWithLinger}
             messageListData={messageListData}
+            tab={tab}
+            showChat={() => selectTab('chat')}
+            callFromBox={callPlace(canCall(chatWithLinger), showTabs) === 'box'}
+            pages={
+              <>
+                {(['session', 'guide'] as const)
+                  .filter(page => begun.includes(page))
+                  .map(page => (
+                    <AppTab
+                      // a newer Session View takes the older one's place
+                      key={`${page} ${page === 'guide' ? apps?.guide : apps?.sessionView}`}
+                      accountId={accountId}
+                      chatId={chatWithLinger.id}
+                      tab={page}
+                      inFront={tab === page}
+                      layer={layer}
+                    />
+                  ))}
+                {/* only while in front: each time it shows what the chat holds now */}
+                {tab === 'artifacts' && (
+                  <div
+                    className={styles.artifactsTab}
+                    role='tabpanel'
+                    data-testid='page-artifacts'
+                  >
+                    <Gallery chatId={chatWithLinger.id} />
+                  </div>
+                )}
+              </>
+            }
           />
         </MessageMultiselectContext.Provider>
       </RecoverableCrashScreen>
@@ -331,7 +500,17 @@ function ChatHeading({ chat, hidden }: { chat: T.FullChat; hidden: boolean }) {
   )
 }
 
-function ChatNavButtons({ chat }: { chat: T.FullChat }) {
+function ChatNavButtons({
+  chat,
+  hasGuideTab,
+  hasRow,
+}: {
+  chat: T.FullChat
+  hasGuideTab: boolean
+  /** fm: with the row of tabs the call button is the soundwave in the message
+   * box (composer/Soundwave.tsx), and what was sent is the row's last tab */
+  hasRow: boolean
+}) {
   const tx = useTranslationFunction()
   const { openMainViewContextMenu } = useChatContextMenu()
   const onClickThreeDotMenu = useCallback(
@@ -352,15 +531,17 @@ function ChatNavButtons({ chat }: { chat: T.FullChat }) {
 
   return (
     <div className='views' data-no-drag-region>
-      <IconButton
-        onClick={openMediaViewDialog}
-        aria-label={tx('apps_and_media')}
-        title={tx('apps_and_media')}
-        className={styles.navbarButton}
-        coloring='navbar'
-        icon='apps'
-        size={22}
-      />
+      {mediaPlace(hasRow) === 'head' && (
+        <IconButton
+          onClick={openMediaViewDialog}
+          aria-label={tx('apps_and_media')}
+          title={tx('apps_and_media')}
+          className={styles.navbarButton}
+          coloring='navbar'
+          icon='apps'
+          size={22}
+        />
+      )}
       {desktopSettingsStore?.enableOnDemandLocationStreaming && (
         <IconButton
           onClick={() => openMapWebxdc(selectedAccountId(), chatId)}
@@ -372,21 +553,12 @@ function ChatNavButtons({ chat }: { chat: T.FullChat }) {
           size={22}
         />
       )}
-      {runtime.getRuntimeInfo().target === 'electron' && chat.canSend && (
-        <GuideButton chat={chat} />
-      )}
-      {/* Calls are only implemented on Electron; Tauri and Browser
-        runtimes do not implement `startOutgoingVideoCall`. */}
       {runtime.getRuntimeInfo().target === 'electron' &&
         chat.canSend &&
-        chat.isEncrypted &&
-        // Core only allows placing calls in chats of type "single"
-        // (but not e.g. in groups consisting of 2 members).
-        // https://github.com/chatmail/core/blob/738dc5ce197f589131479801db2fbd0fb0964599/src/calls.rs#L147
-        chat.chatType === 'Single' &&
-        chat.contactIds.some(id => id > C.DC_CONTACT_ID_LAST_SPECIAL) && (
-          <CallButton chat={chat} />
-        )}
+        !hasGuideTab && <GuideButton chat={chat} />}
+      {callPlace(canCall(chat), hasRow) === 'head' && (
+        <CallButton chat={chat} />
+      )}
       <IconButton
         id='three-dot-menu-button'
         className={styles.navbarButton}

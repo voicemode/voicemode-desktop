@@ -4,6 +4,7 @@
 import { afterEach, before, beforeEach, describe, it } from 'mocha'
 import { expect } from 'chai'
 import { buildSync } from 'esbuild'
+import { spawnSync } from 'node:child_process'
 import {
   existsSync,
   mkdirSync,
@@ -40,18 +41,51 @@ case "$1 $2" in
     for _ in $(seq 100); do [[ -e joined ]] && break; [[ -e nobody ]] && exit 124; sleep 0.05; done
     if [[ -e owner ]]; then echo "joined: You, linked for text; NOT approved to call"
     else touch owner; echo "joined: You, now the OWNER and the first approved caller"; fi ;;
-  "bot status") [[ -e running ]] ;;
+  "bot status") [[ -e running ]] || exit 1
+    printf 'hearing:  %s\\nspeaking: %s\\n' "$(cat hearing)" "$(cat speaking)" ;;
   "bot install") [[ -e held || -e no-bot ]] && { echo "the bot did not start"; exit 1; }
     sleep "$(cat slow 2>/dev/null || echo 0)"; touch running
     printf 'hearing:   %s\\nspeaking:  %s\\n' "$(cat hearing)" "$(cat speaking)" ;;
 esac
 `
 
-/** it says where `session start` looks for an agent's file */
+/** It says which file `session start` reads, as the kit's 0.4.0 does; and no
+ * folder but the test's own, so that nobody's real agent is written over. */
 const SESSION = `#!/bin/bash
-[[ "$*" == "path agent --config" ]] || exit 9
+[[ "$*" == "start claude" ]] && { echo x >> "$AGENT_TEST/started"; exec sleep 20; }
+[[ "$*" == "path agent claude --json" ]] || exit 9
 [[ -e "$AGENT_TEST/no-folder" ]] && { echo "no such verb"; exit 2; }
-echo "$AGENT_TEST/agents"; echo "/x/y.py:12: a warning of python's" >&2
+dir="\${AGENTS_DIR:-$AGENT_TEST/agents}"; [[ "$dir" == "$AGENT_TEST"/* ]] || exit 9
+file="$dir/claude.md"; own=false; why=
+if [[ -d "$dir/claude" ]]; then file="$dir/claude/claude.md"
+  [[ -e "$file" ]] || { file=; why=', "refused": "claude.md is missing inside it"'; }
+elif [[ ! -e "$file" ]]; then file=/the/kits/default_seat.md; own=true; fi
+echo "/x/y.py:12: a warning of python's" >&2
+echo '{"items": {"agents": {"path": "'"$dir"'"}, "config": {"file": "'"$file"'", "builtin": '"$own$why"'}}}'
+`
+
+/** Who hears the agent's box, in the kit's words; its bot is not one of them */
+const MESSAGE = `#!/bin/bash
+[[ "$*" == "subscription list claude" ]] || exit 9
+echo "claude   seat box"
+echo "-- $(cat "$AGENT_TEST/hear" 2>/dev/null || echo '0 hear') it; no live listener on it"
+`
+
+/** `claude auth status`: 1 when nobody is signed in. A key in the variables it
+ * was started with is a sign-in too, and so is another company's cloud. */
+const CLAUDE = `#!/bin/bash
+[[ "$*" == "auth status" ]] || exit 9
+[[ -e "$AGENT_TEST/signed-out" && -z "$ANTHROPIC_API_KEY$CLAUDE_CODE_USE_BEDROCK" ]] && { printf '{\\n  "loggedIn": false\\n}\\n'; exit 1; }
+printf '{\\n  "loggedIn": true\\n}\\n'
+`
+
+/** Terminal: it runs what it is given, and stays open as long as that runs.
+ * Its home is the test's folder, for the agent's own is made there. */
+const TERMINAL = `#!/bin/bash
+printf '%s\\n' "$@" > "$AGENT_TEST/opened"
+[[ -n "$3" ]] || exit 0
+HOME="$AGENT_TEST" PATH="$AGENT_TEST/bin:/usr/bin:/bin" "$3" > /dev/null 2>&1 &
+echo $! > "$AGENT_TEST/terminal"
 `
 
 /** claude.md as `sessionkit setup` of 0.4.0 left it on an empty Mac */
@@ -65,7 +99,9 @@ like: setup never writes over it.
 describe('fm: connect to your agent', () => {
   /** @type {string} */ let dir
   /** @type {any} */ let module
+  /** @type {any} */ let agentStep
   /** @type {any} */ let page
+  const theirs = process.env.AGENTS_DIR
 
   const file = (/** @type {string} */ name) => join(dir, name)
   const put = (/** @type {string} */ name, text = '') =>
@@ -108,24 +144,45 @@ describe('fm: connect to your agent', () => {
     return page.act('finish', name)
   }
 
+  /** closes the agent's window, and all that runs in it */
+  const closeWindow = () => {
+    if (!existsSync(file('terminal'))) return
+    const pid = readFileSync(file('terminal'), 'utf8').trim()
+    spawnSync('/usr/bin/pkill', ['-P', pid])
+    spawnSync('/bin/kill', [pid])
+    rmSync(file('terminal'))
+  }
+
   before(async () => {
     const built = mkdtempSync(join(tmpdir(), 'agent-built-'))
-    const outfile = join(built, 'agent_connect.mjs')
-    buildSync({
-      entryPoints: [fileURLToPath(SOURCE)],
-      outfile,
-      platform: 'node',
-      format: 'esm',
-      bundle: true,
-    })
-    module = await import(pathToFileURL(outfile).href)
+    const load = async (
+      /** @type {URL} */ source,
+      /** @type {string} */ to
+    ) => {
+      const outfile = join(built, to)
+      buildSync({
+        entryPoints: [fileURLToPath(source)],
+        outfile,
+        platform: 'node',
+        format: 'esm',
+        bundle: true,
+      })
+      return import(pathToFileURL(outfile).href)
+    }
+    module = await load(SOURCE, 'agent_connect.mjs')
+    const shared = new URL('../agentSetup.ts', import.meta.url)
+    agentStep = (await load(shared, 'agentSetup.mjs')).agentStep
     rmSync(built, { recursive: true, force: true })
   })
   beforeEach(() => {
     dir = mkdtempSync(join(tmpdir(), 'agent-connect-'))
     process.env.AGENT_TEST = dir
+    // whoever runs these tests may have agents of their own
+    delete process.env.AGENTS_DIR
     tool('bin/sessionphone', PHONE)
     tool('bin/session', SESSION)
+    tool('bin/message', MESSAGE)
+    tool('bin/claude', CLAUDE)
     put('hearing', 'yes. it answered')
     put('speaking', 'yes. ffmpeg is here')
     tool('agents/claude.md', KITS)
@@ -134,8 +191,11 @@ describe('fm: connect to your agent', () => {
     page = make()
   })
   afterEach(() => {
+    closeWindow()
     delete process.env.AGENT_TEST
     delete process.env.DC_TEST_DIR
+    delete process.env.ANTHROPIC_API_KEY
+    if (theirs !== undefined) process.env.AGENTS_DIR = theirs
     rmSync(dir, { recursive: true, force: true })
   })
 
@@ -163,13 +223,13 @@ describe('fm: connect to your agent', () => {
   })
 
   for (const line of ['hearing', 'speaking']) {
-    it(`does not say "Ring it" when ${line} is not a yes`, async () => {
+    it(`does not say "Call it" when ${line} is not a yes`, async () => {
       put(line, 'NO. yes, but nothing answered')
       expect((await connect()).state).to.equal('write')
     })
   }
 
-  it('does not say "Ring it" to one the agent will not answer', async () => {
+  it('does not say "Call it" to one the agent will not answer', async () => {
     put('owner')
     expect((await connect()).state).to.equal('write')
   })
@@ -180,10 +240,13 @@ describe('fm: connect to your agent', () => {
     expect(await page.act('look', '')).to.deep.equal({
       state: 'here',
       text: 'Ada L',
+      ask: false,
+      bot: { address: 'a@b.org', voice: true },
     })
     expect((await connect('Another')).state).to.equal('write')
     // and its bot holds the account, so nothing else may
-    expect(verbs()).to.deep.equal(['invite', 'invite', 'bot status'])
+    const look = ['invite', 'bot status']
+    expect(verbs()).to.deep.equal([...look, ...look])
   })
 
   it('an agent made and never linked is linked, and keeps its account', async () => {
@@ -235,6 +298,79 @@ describe('fm: connect to your agent', () => {
     expect(opened()).to.equal('#!/bin/bash\nsession start claude\n')
   })
 
+  it('an agent made before the Operator: offered, and a yes keeps its account', async () => {
+    rmSync(file("the app's data/operator.yes"))
+    put('account', INVITE + '\n')
+    put('running')
+    const bot = { address: 'a@b.org', voice: true }
+    const offered = { state: 'here', text: 'Ada L', ask: true, bot }
+    expect(await page.act('look', '')).to.deep.equal(offered)
+    // no answer, no change
+    expect(readFileSync(file('agents/claude.md'), 'utf8')).to.equal(KITS)
+    expect(await page.act('operator', '')).to.deep.equal({
+      state: 'here',
+      text: 'Ada L',
+    })
+    expect(readFileSync(file('agents/claude.md'), 'utf8')).to.include(
+      'You are the Operator'
+    )
+    expect((await page.act('look', '')).ask).to.equal(false)
+    expect(verbs()).to.not.include('setup')
+  })
+
+  it('an agent whose file the person wrote is never offered', async () => {
+    rmSync(file("the app's data/operator.yes"))
+    put('account', INVITE + '\n')
+    tool('agents/claude.md', `${KITS}\nAlways answer in French.\n`)
+    expect((await page.act('look', '')).ask).to.equal(false)
+  })
+
+  it('no agent file, and no folder for it: it is the Operator all the same', async () => {
+    rmSync(file('agents'), { recursive: true })
+    expect((await connect()).state).to.equal('ring')
+    expect(readFileSync(file('agents/claude.md'), 'utf8')).to.include(
+      'You are the Operator'
+    )
+  })
+
+  it('an agent with a folder of its own is theirs, and never offered', async () => {
+    rmSync(file("the app's data/operator.yes"))
+    rmSync(file('agents/claude.md'))
+    tool('agents/claude/claude.md', 'You are Ada.\n')
+    put('account', INVITE + '\n')
+    expect((await page.act('look', '')).ask).to.equal(false)
+    await page.act('operator', '')
+    expect((await page.act('start', '')).state).to.equal('opened')
+    expect(existsSync(file('agents/claude.md'))).to.equal(false)
+    expect(readFileSync(file('agents/claude/claude.md'), 'utf8')).to.equal(
+      'You are Ada.\n'
+    )
+    expect(opened()).to.equal('#!/bin/bash\nsession start claude\n')
+  })
+
+  it('an agent the kit will not start: its words, and no window', async () => {
+    rmSync(file('agents/claude.md'))
+    mkdirSync(file('agents/claude'))
+    expect(await page.act('start', '')).to.deep.equal({
+      state: 'failed',
+      text: 'claude.md is missing inside it',
+    })
+    expect(existsSync(file('opened'))).to.equal(false)
+  })
+
+  it("writes where the person's own shell has the kit look", async () => {
+    const shell = tool(
+      'their-shell',
+      `#!/bin/bash\nPATH="$AGENT_TEST/bin:/usr/bin:/bin"; AGENTS_DIR="$AGENT_TEST/theirs"; eval "$2"\n`
+    )
+    page = make({ shell })
+    expect((await connect()).state).to.equal('ring')
+    expect(readFileSync(file('theirs/claude.md'), 'utf8')).to.include(
+      'You are the Operator'
+    )
+    expect(readFileSync(file('agents/claude.md'), 'utf8')).to.equal(KITS)
+  })
+
   it('no folder for its file: no account is made, and no window', async () => {
     put('no-folder')
     expect((await connect()).state).to.equal('failed')
@@ -261,6 +397,8 @@ describe('fm: connect to your agent', () => {
       'Bash(sessionkit --help)',
       'Bash(sessionphone --help)',
       'Bash(session list:*)',
+      // whole: `session start NAME` still asks
+      'Bash(session start --list-agents)',
     ])
   })
 
@@ -342,27 +480,214 @@ describe('fm: connect to your agent', () => {
     expect((await connect()).state).to.equal('failed')
   })
 
-  for (const [action, command] of [
-    ['sign-in', 'claude'],
-    ['start', 'session start claude'],
-  ]) {
-    it(`${action} runs "${command}" in Terminal, in its folder`, async () => {
-      await connect()
-      expect((await page.act(action, '')).state).to.equal('opened')
-      const [flag, name, path] = readFileSync(file('opened'), 'utf8').split(
-        '\n'
-      )
-      expect([flag, name]).to.deep.equal(['-a', 'Terminal'])
-      expect(opened()).to.equal(
-        `#!/bin/bash\nmkdir -p ~/Operator && cd ~/Operator\n${command}\n`
-      )
-      expect(statSync(path).mode & 0o777).to.equal(0o700)
+  it('an agent here whose bot is down is not one to start yet', async () => {
+    put('account', INVITE + '\n')
+    expect((await page.act('look', '')).bot).to.equal(undefined)
+  })
+
+  it('an agent with no voice: the page may not say "Call it"', async () => {
+    put('account', INVITE + '\n')
+    put('running')
+    put('speaking', 'NO. ffmpeg is missing')
+    expect((await page.act('look', '')).bot.voice).to.equal(false)
+  })
+
+  it('starts the agent in Terminal, in its folder', async () => {
+    await connect()
+    expect((await page.act('start', '')).state).to.equal('opened')
+    const [flag, name, path] = readFileSync(file('opened'), 'utf8').split('\n')
+    expect([flag, name]).to.deep.equal(['-a', 'Terminal'])
+    expect(opened()).to.equal(
+      '#!/bin/bash\nmkdir -p ~/Operator && cd ~/Operator\nsession start claude\n'
+    )
+    expect(statSync(path).mode & 0o777).to.equal(0o700)
+  })
+
+  describe('where the agent stands', () => {
+    const stand = async () => (await page.act('stand', '')).state
+    beforeEach(() => {
+      page = make({ open: tool('terminal-app', TERMINAL) })
     })
-  }
+
+    it('its window, then its ear, then neither', async () => {
+      expect(await stand()).to.equal('idle')
+      await page.act('start', '')
+      expect(await page.act('stand', '')).to.deep.equal({
+        state: 'starting',
+        text: '',
+        window: true,
+      })
+      put('hear', '1 hears')
+      expect(await page.act('stand', '')).to.deep.equal({
+        state: 'hears',
+        text: '',
+        signedOut: false,
+        window: true,
+      })
+      rmSync(file('hear'))
+      closeWindow()
+      expect(await stand()).to.equal('idle')
+    })
+
+    it('an agent started by hand hears too, with no window to show', async () => {
+      put('hear', '12 hear')
+      const { state, window } = await page.act('stand', '')
+      expect([state, window]).to.deep.equal(['hears', false])
+    })
+
+    it('says when nobody is signed in to Claude', async () => {
+      put('signed-out')
+      expect((await page.act('stand', '')).signedOut).to.equal(true)
+      put('hear', '1 hears')
+      expect((await page.act('stand', '')).signedOut).to.equal(true)
+    })
+
+    it("what their login files set counts, but a key the kit keeps back doesn't", async () => {
+      put('signed-out')
+      const shell = (/** @type {string} */ last) =>
+        tool(
+          'their-shell',
+          `#!/bin/bash\nPATH="$AGENT_TEST/bin:/usr/bin:/bin"; ${last}\n`
+        )
+      const out = async () => (await page.act('stand', '')).signedOut
+      const cloud = shell('export CLAUDE_CODE_USE_BEDROCK=1; eval "$2"')
+      page = make({ shell: cloud })
+      expect(await out()).to.equal(false)
+      page = make({ shell: shell('export ANTHROPIC_API_KEY=x; eval "$2"') })
+      expect(await out()).to.equal(true)
+      // an app that was itself started with a key: the agent has none of it
+      process.env.ANTHROPIC_API_KEY = 'x'
+      expect(await out()).to.equal(true)
+      // its own file hands it on
+      const inherit = 'environment:\n  inherit: [ANTHROPIC_API_KEY]'
+      tool('agents/claude.md', `---\nname: claude\n${inherit}\n---\nAda.\n`)
+      // the file is read once for each page
+      expect(await out()).to.equal(true)
+      await page.act('look', '')
+      expect(await out()).to.equal(false)
+      tool('agents/claude.md', KITS)
+      await page.act('look', '')
+      // a shell that does not say yes leaves it at the no
+      page = make({ shell: shell('[[ "$2" == claude* ]] || eval "$2"') })
+      expect(await out()).to.equal(true)
+    })
+
+    it('no word from the kit is not an agent that hears', async () => {
+      tool('bin/message', '#!/bin/bash\necho "-- 1 hears it"; exit 2\n')
+      expect(await stand()).to.equal('idle')
+      rmSync(file('bin/message'))
+      expect(await stand()).to.equal('idle')
+    })
+
+    it('never starts a second agent beside a live one', async () => {
+      await page.act('start', '')
+      expect(await stand()).to.equal('starting')
+      expect((await page.act('start', '')).state).to.equal('opened')
+      // it brought the window to the front instead
+      const last = readFileSync(file('opened'), 'utf8')
+      expect(last).to.equal('-a\nTerminal\n')
+      closeWindow()
+      put('hear', '1 hears')
+      await page.act('start', '')
+      expect(readFileSync(file('opened'), 'utf8')).to.equal(last)
+      expect(readFileSync(file('started'), 'utf8')).to.equal('x\n')
+    })
+  })
+
+  describe('a window that takes its time', () => {
+    const now = Date.now
+    /** what `open` was asked to run; '' when only to come to the front */
+    const opens = () => {
+      if (!existsSync(file('opens'))) return []
+      const asked = readFileSync(file('opens'), 'utf8').split('\n').slice(0, -1)
+      return asked.map(path => path.split('/').pop())
+    }
+    beforeEach(() => {
+      const open = '#!/bin/bash\nprintf "%s\\n" "$3" >> "$AGENT_TEST/opens"\n'
+      page = make({ open: tool('slow-terminal', open) })
+    })
+    afterEach(() => {
+      Date.now = now
+    })
+
+    it('two presses at once open one', async () => {
+      const both = [page.act('start', ''), page.act('start', '')]
+      // and a page opened just then sees it on its way
+      const coming = { state: 'starting', text: '', window: false }
+      expect(await page.act('stand', '')).to.deep.equal(coming)
+      expect(opens()).to.deep.equal([])
+      for (const { state } of await Promise.all(both))
+        expect(state).to.equal('opened')
+      expect(opens()).to.deep.equal(['session-start-claude.command'])
+    })
+
+    it('that could not be opened is not on its way', async () => {
+      page = make({ open: tool('no-terminal', '#!/bin/bash\nexit 1\n') })
+      expect((await page.act('start', '')).state).to.equal('failed')
+      expect((await page.act('stand', '')).state).to.equal('idle')
+    })
+
+    it('is on its way for ten seconds, for every page, and then is not', async () => {
+      await page.act('start', '')
+      const { state, window } = await page.act('stand', '')
+      expect([state, window]).to.deep.equal(['starting', false])
+      await page.act('start', '')
+      expect(opens()).to.deep.equal(['session-start-claude.command', ''])
+      Date.now = () => now() + 10_000
+      expect((await page.act('stand', '')).state).to.equal('idle')
+      await page.act('start', '')
+      expect(opens()).to.have.length(3)
+      expect(opens()[2]).to.equal('session-start-claude.command')
+    })
+  })
+
+  describe('what the page shows', () => {
+    const idle = { state: 'idle', signedOut: false }
+    const start = { at: 'start', missed: undefined, signedOut: false }
+
+    it('one step for each answer', () => {
+      expect(agentStep(null, idle, 0)).to.deep.equal(start)
+      const there = { state: 'starting', window: true }
+      expect(agentStep(null, there, 0)).to.deep.include({
+        at: 'starting',
+        window: true,
+      })
+      expect(agentStep(null, { state: 'hears' }, 0).at).to.equal('ready')
+      const out = { state: 'hears', signedOut: true }
+      expect(agentStep(null, out, 0).at).to.equal('signed-out')
+    })
+
+    it('pressed, and no window came: it says so', () => {
+      const pressed = { at: 'starting', pressed: 1000 }
+      // this look was asked before the press
+      expect(agentStep(pressed, idle, 999)).to.equal(pressed)
+      const coming = { state: 'starting', window: false }
+      const still = agentStep(pressed, coming, 4000)
+      expect(still).to.deep.equal({ ...pressed, window: false })
+      const missed = agentStep(still, idle, 11_000)
+      expect(missed).to.deep.equal({ ...start, missed: true })
+      // until the next press
+      expect(agentStep(missed, idle, 14_000).missed).to.equal(true)
+    })
+
+    it('a window that was there and is gone is believed at once', () => {
+      const seen = agentStep(
+        { at: 'starting', pressed: 1000 },
+        { state: 'starting', window: true },
+        2000
+      )
+      expect(agentStep(seen, idle, 3000)).to.deep.equal(start)
+    })
+
+    it('an answer it can not use changes nothing', () => {
+      const ready = { at: 'ready' }
+      expect(agentStep(ready, { state: 'failed' }, 0)).to.equal(ready)
+    })
+  })
 
   it('does nothing at all on a Mac the kit does not run on', async () => {
     page = make({ supported: false })
-    for (const action of ['look', 'invite', 'finish', 'sign-in', 'start'])
+    for (const action of ['look', 'invite', 'finish', 'stand', 'start'])
       expect((await page.act(action, 'Ada L')).state).to.equal('failed')
     expect(calls()).to.deep.equal([])
     expect(existsSync(file('opened'))).to.equal(false)

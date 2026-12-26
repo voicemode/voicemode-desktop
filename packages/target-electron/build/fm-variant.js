@@ -25,9 +25,13 @@ export const FM_PRODUCT_NAME = 'VoiceMode'
 export const FM_LINUX_NAME = 'voicemode-desktop'
 const FM_ABOUT = 'Private messenger with calls, end-to-end encrypted'
 const FM_HOME = 'https://voicemode.dev'
-// which of our releases this is: raise it for each one we give out, and never
-// lower it. Two files people can download must not share a name
-const FM_RELEASE = 6
+// our own version, and the build: raise the build for each app we give out, and
+// never lower it. Two files people can download must not share a version.
+// Our first ones were 2.69.1-fm.1 to 2.69.1-fm.8, above 1.0.0: so macOS and
+// Linux are told below that this one is newer
+const { version: FM_VERSION, build: FM_BUILD } = JSON.parse(
+  readFileSync(join(__dirname, 'fm/release.json'), { encoding: 'utf-8' })
+)
 export const FM_SCHEME = 'dev.voicemode.app.deeplink'
 // Delta's marks, which our build never shows (src/tray.ts): not in the package
 const FM_LEAVE_OUT = [
@@ -42,9 +46,6 @@ const FM_LEAVE_OUT = [
  */
 export function applyFmVariant(build, env) {
   if (!env.FM_VARIANT) return
-  const pkg = JSON.parse(
-    readFileSync(join(__dirname, '../package.json'), { encoding: 'utf-8' })
-  )
   build.appId = FM_APP_ID
   // Get Info's line; without it electron-builder writes package.json's author,
   // Delta Chat Developers
@@ -59,8 +60,12 @@ export function applyFmVariant(build, env) {
     name: 'VoiceMode Pty Ltd',
     email: 'hello@voicemode.dev', // supportAddress in packages/shared
   }
-  build.extraMetadata.version = `${pkg.version}-fm.${FM_RELEASE}`
+  build.extraMetadata.version = FM_VERSION
   build.mac.appId = FM_APP_ID
+  // CFBundleVersion. With two copies on a Mac (an old .dmg still open), macOS
+  // gives our links to the one with the higher number here, and it read our
+  // first ones as 2.69.1
+  build.mac.bundleVersion = String(FM_BUILD)
   // Delta Chat's link schemes (openpgp4fpr, dcaccount, dclogin, mailto) and
   // its .xdc files stay Delta's: VoiceMode claims none of them, so macOS
   // never hands Delta's links or files to VoiceMode (src/open_url.ts too).
@@ -128,6 +133,14 @@ export function applyFmVariant(build, env) {
     StartupWMClass: FM_LINUX_NAME,
   })
   build.deb.packageName = FM_LINUX_NAME
+  // the epoch: a deb of 1:1.0.0 is above our first ones, 2.69.1-fm.N, which
+  // apt would otherwise keep. It can never go down or away again
+  build.deb.fpm = [
+    ...(build.deb.fpm ?? []),
+    ...['--epoch', '1'],
+    // 1:1.0.0-9: without the build, two debs of one version are the same to apt
+    ...['--iteration', String(FM_BUILD)],
+  ]
   // Two packages of Ubuntu 24.04 call themselves libasound2. Where neither is
   // installed apt can take the OSS one, and Electron then won't start: it lacks
   // a function Chromium calls. Only the real one gives a version.

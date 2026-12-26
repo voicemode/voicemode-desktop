@@ -88,13 +88,33 @@ describe('/shared/fmPackage', () => {
     expect(ours.deb.depends).to.include('libasound2 (>= 1.0.17)')
     expect(ours.deb.depends.length).to.equal(theirs.deb.depends.length)
   })
-  it('the version says which of our releases it is, over which of theirs', () => {
+  it('the version is our own, and above the 2.69.1-fm.N we gave out', () => {
+    expect(ours.extraMetadata.version).to.match(/^[1-9]\d*\.\d+\.\d+$/)
+    // macOS weighs CFBundleVersion and read our first ones as 2.69.1
+    expect(ours.mac.bundleVersion).to.match(/^\d+$/)
+    expect(Number(ours.mac.bundleVersion)).to.be.greaterThan(8)
+    // dpkg weighs the epoch first, and they had none; the build comes last
+    expect(ours.deb.fpm.join(' ')).to.include(
+      `--epoch 1 --iteration ${ours.mac.bundleVersion}`
+    )
+    expect(theirs.mac.bundleVersion).to.equal(undefined)
+  })
+  it('the app says our version and build, and which Delta Chat it is made from', async () => {
+    const { gatherBuildInfo } =
+      await import('../../../bin/build/gather-version-info.js')
+    const before = process.env.VERSION_INFO_GIT_REF
+    process.env.VERSION_INFO_GIT_REF = 'test'
+    const info = await gatherBuildInfo().finally(() => {
+      if (before === undefined) delete process.env.VERSION_INFO_GIT_REF
+      else process.env.VERSION_INFO_GIT_REF = before
+    })
     const { version } = JSON.parse(
       readFileSync(join(target, 'package.json'), 'utf8')
     )
-    const [base, release] = ours.extraMetadata.version.split('-fm.')
-    expect(base).to.equal(version)
-    expect(release).to.match(/^[1-9]\d*$/)
+    expect(info.VERSION).to.equal(
+      `${ours.extraMetadata.version} (${ours.mac.bundleVersion})`
+    )
+    expect(info.DELTA_VERSION).to.equal(version)
   })
   it("Delta's marks stay out of the package, and the page asks for none", () => {
     const marks = [
@@ -172,6 +192,18 @@ describe('/shared/fmPackage', () => {
     const src = readFileSync(join(target, 'src/windows/video-call.ts'), 'utf8')
     expect(src).to.include("script-src 'self' 'unsafe-inline';")
     expect(src).to.not.include('unsafe-eval')
+  })
+  it('the call page is the one that opens no camera in a voice call', () => {
+    const page = readFileSync(
+      join(target, 'node_modules/@deltachat/calls-webapp/dist/index.html'),
+      'utf8'
+    )
+    // Delta Chat's own asks for { facingMode, ... } here, in every call; ours
+    // asks for the camera only when the call is a video call
+    const [first] = page.match(/getUserMedia\(\{video:.*?,audio:/) ?? []
+    expect(first).to.match(/^getUserMedia\(\{video:\w+\|\|!\w+\?!1:\w+,audio:$/)
+    // and lets go of it: patches/calls-webapp.sh
+    expect(page).to.include('Failed to stop sending the camera')
   })
   it('the window and tray pictures the app asks for are there', () => {
     const src = ['application-constants.ts', 'tray.ts']

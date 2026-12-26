@@ -1090,7 +1090,7 @@
     <string name="delta_chat_homepage">Delta Chat 主页</string>
     <string name="contribute">贡献</string>
     <string name="global_menu_help_report_desktop">报告问题</string>
-    <string name="global_menu_help_about_desktop">关于 VoiceMode</string>
+    <string name="global_menu_help_about_desktop">关于 VoiceMode Desktop</string>
     <string name="global_menu_file_open_desktop">打开 VoiceMode</string>
     <string name="global_menu_minimize_to_tray">最小化</string>
     <string name="no_account_selected">选择账号或创建新账号</string>

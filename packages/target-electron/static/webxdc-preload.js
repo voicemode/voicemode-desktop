@@ -270,4 +270,15 @@ class RealtimeListener {
   }
 
   window.addEventListener('keydown', keydown_handler)
+
+  // fm: a file dragged over an app in a tab is for the message box
+  window.addEventListener(
+    'dragenter',
+    ev => {
+      if (ev.isTrusted && ev.dataTransfer?.types.includes('Files')) {
+        ipcRenderer.send('webxdc.fileOver')
+      }
+    },
+    true
+  )
 })()

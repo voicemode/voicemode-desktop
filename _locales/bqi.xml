@@ -422,7 +422,7 @@
     <string name="global_menu_edit_cut_desktop">جا گورو</string>
     <string name="global_menu_edit_copy_desktop">لف گیری</string>
     <string name="global_menu_edit_paste_desktop">جا وندن</string>
-    <string name="global_menu_help_about_desktop">زبار VoiceMode</string>
+    <string name="global_menu_help_about_desktop">زبار VoiceMode Desktop</string>
     <string name="global_menu_file_open_desktop">گۊشیڌن VoiceMode</string>
     <string name="delete_message_desktop">پاک کردن پیوم</string>
     <string name="remove_desktop">پاک کردن</string>

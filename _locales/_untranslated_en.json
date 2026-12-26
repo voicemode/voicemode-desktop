@@ -137,14 +137,20 @@
   "agent_setup_refused": {
     "message": "The installer can't run here. It says why:"
   },
+  "agent_setup_slow": {
+    "message": "This check is taking longer than usual. Wait a minute, then press Check This Mac."
+  },
   "agent_setup_voice": {
-    "message": "With the voice models, to call your agent and hear it"
+    "message": "With the voice models, to call your agent and hear the answer"
   },
   "agent_setup_install": {
     "message": "Open Terminal and Install"
   },
   "agent_setup_waiting": {
     "message": "The installer is open in Terminal. It asks there before it installs anything."
+  },
+  "agent_setup_closed": {
+    "message": "The installer's window closed before it was done. Open it again: it skips what's already installed."
   },
   "agent_setup_declined": {
     "message": "You said no, so nothing was installed."
@@ -159,13 +165,13 @@
     "message": "Session Kit is on this Mac. Give your agent a name: it is what your chat list shows."
   },
   "agent_connect_ask": {
-    "message": "You already use Session Kit. Make its Claude your Operator? It gets new instructions, and a folder of its own."
+    "message": "You already use Session Kit. Make that Claude your Operator? Your Operator gets new instructions and a new folder."
   },
   "agent_connect_ask_yes": {
-    "message": "Make It My Operator"
+    "message": "Make Claude My Operator"
   },
   "agent_connect_ask_no": {
-    "message": "Leave It Alone"
+    "message": "Not Now"
   },
   "agent_connect_name_label": {
     "message": "Name"
@@ -176,20 +182,44 @@
   "agent_connect_here": {
     "message": "There is an agent on this Mac already: %1$s"
   },
+  "agent_connect_offer": {
+    "message": "Make this agent your Operator? Your Operator gets new instructions and a new folder. The name and your chat stay."
+  },
+  "agent_connect_offer_done": {
+    "message": "Done: your Operator from the next start. If the agent's window is open, close it, then press Start Your Agent."
+  },
   "agent_connect_busy": {
     "message": "Connecting. This can take a minute…"
   },
-  "agent_connect_ring": {
-    "message": "You are connected. Start your agent, then ring it from its chat."
+  "agent_connect_start_line": {
+    "message": "You're connected. Now start your agent: a new window opens."
   },
-  "agent_connect_write": {
-    "message": "You are connected. Start your agent, then write to it in its chat."
+  "agent_connect_sign_in_first": {
+    "message": "Claude asks you to sign in there first."
   },
-  "agent_connect_start_hint": {
-    "message": "The first time, sign in to Claude in the window that opens, and close that window when you are in. When Claude asks whether you trust the folder, choose Yes first: Enter alone says no and closes it. Your agent answers while its own window is open."
+  "agent_connect_no_window": {
+    "message": "The agent's window didn't open. Try again."
   },
-  "agent_connect_sign_in": {
-    "message": "Sign In to Claude"
+  "agent_connect_starting": {
+    "message": "Your agent is starting. Finish what the new window asks, and leave that window open."
+  },
+  "agent_connect_folder": {
+    "message": "If the window asks whether you trust the folder, choose Yes, then press Return. The choice starts on No, and No closes the window."
+  },
+  "agent_connect_show_window": {
+    "message": "Show the Agent's Window"
+  },
+  "agent_connect_signed_out": {
+    "message": "Claude has signed out. In the agent's window, type /login and press Return."
+  },
+  "agent_connect_ready": {
+    "message": "%1$s is ready. Call or write."
+  },
+  "agent_connect_ready_write": {
+    "message": "%1$s is ready. Open the chat and write."
+  },
+  "agent_connect_window_open": {
+    "message": "Your agent answers only while that window is open."
   },
   "agent_connect_start": {
     "message": "Start Your Agent"
@@ -234,7 +264,7 @@
     "message": "Now one of your own"
   },
   "first_friend_own_line": {
-    "message": "%1$s only says back what you say. Put Claude Code on the line, on this Mac, and ring it."
+    "message": "%1$s only says back what you say. Set up Claude Code on this Mac, and call your own agent."
   },
   "first_friend_remove": {
     "message": "Remove this card"
@@ -249,7 +279,10 @@
     "message": "Your Operator"
   },
   "operator_card_line": {
-    "message": "Claude Code, on this Mac. Ring it, write to it, ask it how any of this works."
+    "message": "Claude Code, on this Mac. Call or write, and ask how any of this works."
+  },
+  "operator_card_installed": {
+    "message": "Installed. Press Connect."
   },
   "operator_card_small": {
     "message": "About 5 GB to download. Nothing is installed until you say yes."
@@ -259,5 +292,8 @@
   },
   "operator_card_late_line": {
     "message": "Nothing is lost. Check that you're online, and try again."
+  },
+  "soundwave_call": {
+    "message": "Call %1$s"
   }
 }

@@ -168,7 +168,10 @@ export type RuntimeInfo = {
 }
 
 export interface BuildInfo {
+  /** fm: ours, with the build: 1.0.0 (9) */
   VERSION: string
+  /** fm: the Delta Chat desktop ours is built on */
+  DELTA_VERSION: string
   GIT_REF: string
   BUILD_TIMESTAMP: number
 }

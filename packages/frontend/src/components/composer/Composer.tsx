@@ -11,6 +11,8 @@ import { T, C } from '@deltachat/jsonrpc-client'
 import { extension } from 'mime-types'
 
 import MenuAttachment from './menuAttachment'
+import { Soundwave } from './Soundwave'
+import { showsWave } from '@deltachat-desktop/shared/contactTabs'
 import ComposerMessageInput from './ComposerMessageInput'
 import { getLogger } from '@deltachat-desktop/shared/logger'
 import { EmojiAndStickerPicker } from './EmojiAndStickerPicker'
@@ -73,6 +75,8 @@ const Composer = forwardRef<
     clearDraftState: () => void
     setDraftState: (newValue: DraftObject) => void
     messageCache: { [msgId: number]: Type.MessageLoadResult | undefined }
+    /** fm: this chat's call button stands here, beside the microphone */
+    callFromBox: boolean
   }
 >((props, ref) => {
   const {
@@ -88,6 +92,7 @@ const Composer = forwardRef<
     addFileToDraft,
     removeFile,
     messageCache,
+    callFromBox,
   } = props
 
   const chatId = selectedChat.id
@@ -868,6 +873,10 @@ const Composer = forwardRef<
               onError={onAudioError}
             />
           )}
+          {showsWave(callFromBox ? 'box' : 'none', {
+            microphone: !showSendButton && !voiceMessageDisabled,
+            recording,
+          }) && <Soundwave chat={selectedChat} />}
         </div>
         {/* We don't want to show the app picker when
         `messageEditing.isEditingModeActive` because picking an app

@@ -5,7 +5,7 @@ type ScrollTo =
   | ScrollToBottom
   | null
 
-interface ScrollToMessage {
+export interface ScrollToMessage {
   type: 'scrollToMessage'
   msgId: number
   scrollIntoViewArg?: Parameters<HTMLElement['scrollIntoView']>[0]

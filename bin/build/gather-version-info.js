@@ -49,8 +49,15 @@ async function getGitRef() {
 export async function gatherBuildInfo() {
   const packageJSON = join(__dirname, '../../package.json')
   const packageObject = JSON.parse(await readFile(packageJSON, 'utf8'))
+  // fm: our own version, with the build as on the iPhone, and Delta's beside it
+  const release = join(
+    __dirname,
+    '../../packages/target-electron/build/fm/release.json'
+  )
+  const { version, build } = JSON.parse(await readFile(release, 'utf8'))
   return {
-    VERSION: packageObject.version,
+    VERSION: `${version} (${build})`,
+    DELTA_VERSION: packageObject.version,
     BUILD_TIMESTAMP: process.env.SOURCE_DATE_EPOCH
       ? Number(process.env.SOURCE_DATE_EPOCH) * 1000
       : Date.now(),

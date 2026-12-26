@@ -9,6 +9,8 @@ import {
   FooterActionButton,
   FooterActions,
 } from '../../Dialog'
+import { firstFriendInstalled } from '../../../backend/firstFriend'
+import { selectedAccountId } from '../../../ScreenController'
 import useDialog from '../../../hooks/dialog/useDialog'
 import useTranslationFunction from '../../../hooks/useTranslationFunction'
 
@@ -29,13 +31,48 @@ const LINES = {
   offline: 'agent_setup_offline',
   plan: 'agent_setup_plan',
   refused: 'agent_setup_refused',
+  slow: 'agent_setup_slow',
   waiting: 'agent_setup_waiting',
+  closed: 'agent_setup_closed',
   declined: 'agent_setup_declined',
   stopped: 'agent_setup_stopped',
 } as const satisfies Record<Exclude<AgentSetupState, 'ready'>, string>
 
-/** how often to look whether the installer's window wrote its exit code */
+/** how often to look whether the installer is still at work in its window */
 const LOOK_EVERY_MS = 3000
+
+/** how many of these pages are open */
+let pages = 0
+/** The installer's window is open, and nobody has seen it end: what was asked
+ * of it, and the look at it while no page is open. */
+let installing: {
+  voice: boolean
+  look: ReturnType<typeof setInterval>
+} | null = null
+
+/** The installer takes many minutes, and few wait at its page. When it ends and
+ * the page was closed, `open` brings it back with that end. Not for a window
+ * that somebody closed halfway: they know, and the card is there still. */
+function watchInstaller(
+  voice: boolean,
+  open: (ended: AgentSetupState) => void
+) {
+  stopWatching()
+  const look = setInterval(async () => {
+    // an open page looks for itself
+    if (pages > 0) return
+    const { state } = await runtime.agentSetup('ended', voice)
+    if (state === 'waiting' || pages > 0 || installing?.look !== look) return
+    stopWatching()
+    const { state: end } = await runtime.agentSetup('verify', voice)
+    if (end !== 'closed') open(end)
+  }, LOOK_EVERY_MS)
+  installing = { voice, look }
+}
+function stopWatching() {
+  clearInterval(installing?.look)
+  installing = null
+}
 
 /**
  * fm: gives a person who has only the app an agent to talk to, with Session
@@ -44,61 +81,85 @@ const LOOK_EVERY_MS = 3000
 export default function SetUpAgent({
   onClose,
   connected,
+  ended,
 }: DialogProps & {
   /** how a connection ended whose page was closed: opens on the last page */
   connected?: AgentConnectResult
+  /** how the installer ended while no page was open */
+  ended?: AgentSetupState
 }) {
   const tx = useTranslationFunction()
   const { openDialog } = useDialog()
+  const accountId = selectedAccountId()
   const [state, setState] = useState<AgentSetupState | null>(
-    connected ? 'ready' : null
+    connected ? 'ready' : (ended ?? (installing ? 'waiting' : null))
   )
   const [plan, setPlan] = useState('')
-  const [voice, setVoice] = useState(true)
+  const [voice, setVoice] = useState(installing?.voice ?? true)
   const [busy, setBusy] = useState(false)
   const running = useRef<Promise<void> | null>(null)
 
-  const act = useCallback(async (action: AgentSetupAction, voice: boolean) => {
-    // a look at the installer's window is not worth a line on the page
-    const quiet = action === 'ended' || action === 'verify'
-    if (quiet && running.current) return
-    const run = async () => {
-      let answer = await runtime.agentSetup(action, voice)
-      if (action === 'ended') {
-        if (answer.state === 'waiting') return
-        answer = await runtime.agentSetup('verify', voice)
+  const act = useCallback(
+    async (action: AgentSetupAction, voice: boolean, was?: AgentSetupState) => {
+      // a look at the installer's window is not worth a line on the page
+      const quiet = action === 'ended'
+      if (quiet && running.current) return
+      const run = async () => {
+        let answer = await runtime.agentSetup(action, voice)
+        if (action === 'ended') {
+          if (answer.state === was) return
+          if (answer.state !== 'waiting') {
+            answer = await runtime.agentSetup('verify', voice)
+          }
+        }
+        setState(answer.state)
+        // half a plan says nothing to anybody
+        if (answer.text || answer.state === 'slow') setPlan(answer.text)
+        if (answer.state === 'waiting') {
+          watchInstaller(voice, ended => openDialog(SetUpAgent, { ended }))
+        } else {
+          stopWatching()
+        }
       }
-      setState(answer.state)
-      if (answer.text) setPlan(answer.text)
-    }
-    if (!quiet) setBusy(true)
-    // a look gives way; a press waits for the look to end, and is never lost
-    await running.current?.catch(() => {})
-    running.current = run()
-    try {
-      await running.current
-    } finally {
-      running.current = null
-      if (!quiet) setBusy(false)
+      if (!quiet) setBusy(true)
+      // a look gives way; a press waits for the look to end, and is never lost
+      await running.current?.catch(() => {})
+      running.current = run()
+      try {
+        await running.current
+      } finally {
+        running.current = null
+        if (!quiet) setBusy(false)
+      }
+    },
+    [openDialog]
+  )
+
+  useEffect(() => {
+    pages++
+    return () => {
+      pages--
     }
   }, [])
-
-  // The window may be closed before the installer ends, and then there is no
-  // exit code: so ask again, too, each time the person comes back to the app.
   useEffect(() => {
-    if (state !== 'waiting') return
-    const look = setInterval(() => act('ended', voice), LOOK_EVERY_MS)
-    const back = () => act('verify', voice)
-    window.addEventListener('focus', back)
-    return () => {
-      clearInterval(look)
-      window.removeEventListener('focus', back)
-    }
+    if (state === 'ready' && !connected) firstFriendInstalled(accountId)
+  }, [accountId, connected, state])
+
+  // A window that took its time was called closed: so look on, then too.
+  useEffect(() => {
+    if (state !== 'waiting' && state !== 'closed') return
+    const look = setInterval(() => act('ended', voice, state), LOOK_EVERY_MS)
+    return () => clearInterval(look)
   }, [act, state, voice])
 
+  const canCheck =
+    state === null ||
+    state === 'offline' ||
+    state === 'refused' ||
+    state === 'slow'
   const canInstall =
     state === 'plan' ||
-    state === 'waiting' ||
+    state === 'closed' ||
     state === 'declined' ||
     state === 'stopped'
 
@@ -154,8 +215,9 @@ export default function SetUpAgent({
       </DialogBody>
       <DialogFooter>
         <FooterActions align='end'>
-          {(state === null || state === 'offline' || state === 'refused') && (
+          {canCheck && (
             <FooterActionButton
+              styling='primary'
               onClick={() => act('check', voice)}
               disabled={busy}
             >
@@ -164,14 +226,22 @@ export default function SetUpAgent({
           )}
           {canInstall && (
             <FooterActionButton
+              styling='primary'
               onClick={() => act('install', voice)}
               disabled={busy}
             >
               {tx('agent_setup_install')}
             </FooterActionButton>
           )}
+          {state === 'waiting' && (
+            <FooterActionButton
+              onClick={() => runtime.agentSetup('window', voice)}
+            >
+              {tx('agent_connect_show_window')}
+            </FooterActionButton>
+          )}
           {state === 'unsupported' && (
-            <FooterActionButton onClick={onClose}>
+            <FooterActionButton styling='primary' onClick={onClose}>
               {tx('ok')}
             </FooterActionButton>
           )}

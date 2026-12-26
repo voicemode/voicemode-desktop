@@ -30,7 +30,7 @@ function infoObjectToString(info: Record<string, string>): string {
 
 async function getLog(): Promise<string> {
   const runtimeInfo = runtime.getRuntimeInfo()
-  const { VERSION, GIT_REF } = runtimeInfo.buildInfo
+  const { VERSION, DELTA_VERSION, GIT_REF } = runtimeInfo.buildInfo
 
   const systemInfo = await BackendRemote.rpc.getSystemInfo()
 
@@ -85,7 +85,7 @@ Error: ${error?.message || error}`
 
   return `** This log may contain sensitive information. If you want to post it publicly, you may examine and edit it beforehand. **
 
-DC Desktop Version: ${VERSION} (git: ${GIT_REF})
+VoiceMode Desktop ${VERSION}, on Delta Chat ${DELTA_VERSION} (git: ${GIT_REF})
 Core Version: ${systemInfo['deltachat_core_version']}
 Runtime: ${runtime.constructor.name}
 

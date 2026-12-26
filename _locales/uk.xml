@@ -1068,7 +1068,7 @@
     <string name="delta_chat_homepage">Домашня сторінка Delta Chat</string>
     <string name="contribute">Зробити внесок</string>
     <string name="global_menu_help_report_desktop">Повідомити про проблему</string>
-    <string name="global_menu_help_about_desktop">Про VoiceMode</string>
+    <string name="global_menu_help_about_desktop">Про VoiceMode Desktop</string>
     <string name="global_menu_file_open_desktop">Відкрити VoiceMode</string>
     <string name="global_menu_minimize_to_tray">Згорнути</string>
     <string name="no_account_selected">Оберіть профіль або створіть новий профіль</string>

@@ -115,6 +115,38 @@
       }
     }
 
+    // fm: the call button of a chat with tabs (Soundwave.tsx): the gold of the
+    // plus button with the iPhone's dark bars, in the place Send takes once
+    // there is something to send. Not Send's colour: it does another thing.
+    .soundwave-button {
+      width: 32px;
+      height: 32px;
+      padding: 0;
+      margin: 4px 5px 4px 3px;
+      flex-shrink: 0;
+      background-color: var(--newChatButtonBg);
+      border: none;
+      border-radius: 180px;
+      cursor: pointer;
+
+      &:focus:not(:focus-visible) {
+        outline: none;
+      }
+      &:focus-visible {
+        outline-offset: 2px;
+      }
+
+      svg {
+        display: block;
+        width: 22px;
+        height: 22px;
+        margin: 5px;
+        stroke: #0d1117;
+        stroke-width: 2.3;
+        stroke-linecap: round;
+      }
+    }
+
     .send-button {
       width: 32px;
       height: 32px;

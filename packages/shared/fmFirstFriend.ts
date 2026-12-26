@@ -48,14 +48,21 @@ export function pickFirstFriendInvite(answer: string | null): string {
 }
 
 /** What a profile keeps, under `firstFriendKey` in its own configuration: made
- * with this app; rung Polly once; or its own agent, by name, never answered
- * when it was connected. Nothing: there is no card. */
-export type FirstFriendKept = 'new' | 'called' | `late:${string}` | null
+ * with this app, or sent here by our iPhone app's "Show the Code"; rung Polly
+ * once; Session Kit is installed, and no agent connected yet; or its own
+ * agent, by name, never answered when it was connected. Nothing: there is no
+ * card. */
+export type FirstFriendKept =
+  | 'new'
+  | 'called'
+  | 'installed'
+  | `late:${string}`
+  | null
 export const firstFriendKey = 'ui.fm.first_friend'
 
-/** operator: set up your own agent. late: it did not answer, try again. call:
- * Polly. own: Polly was rung, now one of your own. */
-export type FirstFriendCard = 'operator' | 'late' | 'call' | 'own'
+/** operator: set up your own agent. installed: now connect it. late: it did not
+ * answer, try again. call: Polly. own: Polly was rung, now one of your own. */
+export type FirstFriendCard = 'operator' | 'installed' | 'late' | 'call' | 'own'
 
 export function firstFriendCard(
   kept: string | null,
@@ -67,6 +74,7 @@ export function firstFriendCard(
   }
   if (!canSetUpAgent) return null
   if (kept === 'called') return 'own'
+  if (kept === 'installed') return 'installed'
   return kept?.startsWith('late:') ? 'late' : null
 }
 

@@ -101,6 +101,18 @@ export default function FirstFriend({ accountId, hidden }: Props) {
           <p className={styles.small}>{tx('operator_card_small')}</p>
         </>
       )}
+      {card === 'installed' && (
+        <>
+          {words(tx('operator_card'), tx('operator_card_installed'))}
+          <Button
+            styling='primary'
+            onClick={() => openDialog(SetUpAgent, { ended: 'ready' })}
+            data-testid='first-friend-connect'
+          >
+            {tx('agent_connect')}
+          </Button>
+        </>
+      )}
       {card === 'late' && (
         <>
           {words(

@@ -1047,7 +1047,7 @@
     <string name="delta_chat_homepage">Delta Chatin sivusto</string>
     <string name="contribute">Osallistu</string>
     <string name="global_menu_help_report_desktop">Ilmoita ongelma</string>
-    <string name="global_menu_help_about_desktop">Tietoja VoiceModeista</string>
+    <string name="global_menu_help_about_desktop">Tietoja VoiceMode Desktopista</string>
     <string name="global_menu_file_open_desktop">Avaa VoiceMode</string>
     <string name="global_menu_minimize_to_tray">Pienennä</string>
     <string name="no_account_selected">Valitse profiili tai luo uusi profiili</string>

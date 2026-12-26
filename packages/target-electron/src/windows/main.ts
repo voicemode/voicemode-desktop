@@ -79,6 +79,8 @@ export function init(options: { hidden: boolean; hideMenuBar: boolean }) {
         webSecurity: true,
         allowRunningInsecureContent: false,
         contextIsolation: true,
+        // fm: an agent's app in a tab; every tag is judged in webxdc-tab.ts
+        webviewTag: true,
       },
       autoHideMenuBar: options.hideMenuBar,
       titleBarStyle: isMac ? 'hidden' : 'default',

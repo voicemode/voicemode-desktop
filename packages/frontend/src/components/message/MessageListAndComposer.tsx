@@ -18,6 +18,7 @@ import useDialog from '../../hooks/dialog/useDialog'
 import useMessage from '../../hooks/chat/useMessage'
 import type { useMessageList } from '../../stores/messagelist'
 import { IMAGE_EXTENSIONS } from '@deltachat-desktop/shared/constants'
+import { hasBox, type ContactTab } from '@deltachat-desktop/shared/contactTabs'
 
 const log = getLogger('renderer/MessageListAndComposer')
 
@@ -25,6 +26,13 @@ type Props = {
   chat: T.FullChat
   accountId: number
   messageListData: ReturnType<typeof useMessageList>
+  /** fm: the tab in front, and the pages of the others, which lie where the
+   * messages are. The message box is one and the same in Chat and Session. */
+  tab: ContactTab
+  showChat: () => void
+  pages: React.ReactNode
+  /** fm: this chat's call button is the soundwave in the message box */
+  callFromBox: boolean
 }
 
 export function getBackgroundImageStyle(
@@ -98,6 +106,10 @@ export default function MessageListAndComposer({
   accountId,
   chat,
   messageListData,
+  tab,
+  showChat,
+  pages,
+  callFromBox,
 }: Props) {
   const conversationRef = useRef<HTMLDivElement>(null)
   const refComposer = useRef(null)
@@ -158,6 +170,10 @@ export default function MessageListAndComposer({
 
     // send single file
     if (sanitized.length == 1) {
+      if (!hasBox(tab)) {
+        // fm: it waits in the message box, which is not on this page
+        showChat()
+      }
       const file = sanitized[0]
       const msgViewType: T.Viewtype = isImage(file.parsed) ? 'Image' : 'File'
       await addFileToDraft(
@@ -210,11 +226,16 @@ export default function MessageListAndComposer({
     e.stopPropagation()
   }
 
+  const boxIsHere = hasBox(tab)
   useEffect(() => {
+    // fm: again on each change of the tab, to let one type at once
+    if (!boxIsHere) {
+      return
+    }
     // Only one of these is actually rendered at any given moment.
     regularMessageInputRef.current?.focus()
     editMessageInputRef.current?.focus()
-  }, [])
+  }, [boxIsHere, tab])
 
   const desktopSettingsStore = useDesktopSettingsStore()[0]
   // If you want to update this, don't forget to update
@@ -230,8 +251,15 @@ export default function MessageListAndComposer({
       ref={conversationRef}
       onDragOver={onDragOver}
     >
-      <PinnedMessagesBanner accountId={accountId} chatId={chat.id} />
-      <div className='message-list-and-composer__message-list'>
+      <div style={{ display: tab === 'chat' ? 'contents' : 'none' }}>
+        <PinnedMessagesBanner accountId={accountId} chatId={chat.id} />
+      </div>
+      <div
+        className='message-list-and-composer__message-list'
+        // `display`, not `visibility`: a message that is not laid out is never
+        // taken for a seen one
+        style={tab === 'chat' ? undefined : { display: 'none' }}
+      >
         <MessageListMemoized
           accountId={accountId}
           chat={chat}
@@ -242,23 +270,27 @@ export default function MessageListAndComposer({
           fetchMoreTop={fetchMoreTop}
         />
       </div>
-      <Composer
-        ref={refComposer}
-        selectedChat={chat}
-        isContactRequest={chat.isContactRequest}
-        regularMessageInputRef={regularMessageInputRef}
-        editMessageInputRef={editMessageInputRef}
-        draftState={draftState}
-        draftIsLoading={draftIsLoading}
-        updateDraftText={updateDraftText}
-        onSelectReplyToShortcut={onSelectReplyToShortcut}
-        removeQuote={removeQuote}
-        addFileToDraft={addFileToDraft}
-        removeFile={removeFile}
-        clearDraftState={clearDraftState}
-        setDraftState={setDraftState}
-        messageCache={messageListState.messageCache}
-      />
+      {pages}
+      <div style={{ display: boxIsHere ? 'contents' : 'none' }}>
+        <Composer
+          ref={refComposer}
+          selectedChat={chat}
+          isContactRequest={chat.isContactRequest}
+          regularMessageInputRef={regularMessageInputRef}
+          editMessageInputRef={editMessageInputRef}
+          draftState={draftState}
+          draftIsLoading={draftIsLoading}
+          updateDraftText={updateDraftText}
+          onSelectReplyToShortcut={onSelectReplyToShortcut}
+          removeQuote={removeQuote}
+          addFileToDraft={addFileToDraft}
+          removeFile={removeFile}
+          clearDraftState={clearDraftState}
+          setDraftState={setDraftState}
+          messageCache={messageListState.messageCache}
+          callFromBox={callFromBox}
+        />
+      </div>
     </div>
   )
 }

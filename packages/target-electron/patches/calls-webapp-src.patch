@@ -1,0 +1,325 @@
+diff --git a/src/App.tsx b/src/App.tsx
+index 4043d2e..001ff93 100644
+--- a/src/App.tsx
++++ b/src/App.tsx
+@@ -17,6 +17,13 @@ import MaterialSymbolsScreenShare from "~icons/material-symbols/screen-share";
+ 
+ import "./App.css";
+ 
++const cameraConstraints: MediaTrackConstraints = {
++  facingMode: { ideal: "user" },
++  width: { ideal: 1280 },
++  height: { ideal: 720 },
++  frameRate: { ideal: 30 },
++};
++
+ export default function App() {
+   const [state, setState] = useState<CallState>(CallsManager.initialState);
+   const outVidRef = useRef<HTMLVideoElement | null>(null);
+@@ -68,14 +75,12 @@ export default function App() {
+     let stream: MediaStream;
+     try {
+       stream = await navigator.mediaDevices.getUserMedia({
+-        video: disableVideoCompletely
+-          ? false
+-          : {
+-              facingMode: { ideal: "user" },
+-              width: { ideal: 1280 },
+-              height: { ideal: 720 },
+-              frameRate: { ideal: 30 },
+-            },
++        // In an audio call the camera stays closed
++        // until the user turns it on, see `startCamera`.
++        video:
++          disableVideoCompletely || !enableVideoInitially
++            ? false
++            : cameraConstraints,
+         audio: true,
+       });
+     } catch (error) {
+@@ -106,7 +111,7 @@ export default function App() {
+       .forEach((t) => (t.enabled = isOutVideoEnabledRef.current));
+ 
+     return stream;
+-  }, [disableVideoCompletely]);
++  }, [disableVideoCompletely, enableVideoInitially]);
+   const [outStream, setOutStream] = useState<MediaStream | null>(null);
+   useEffect(() => {
+     let outdated = false;
+@@ -115,6 +120,10 @@ export default function App() {
+     outStreamPromise.then((s) => {
+       if (!outdated) {
+         setOutStream(s);
++        if (s.getVideoTracks().length === 0) {
++          // We could not open the camera.
++          setIsOutVideoEnabled(false);
++        }
+       }
+     });
+ 
+@@ -156,9 +165,10 @@ export default function App() {
+       setState,
+       setRemoteReportedMutedState,
+       setIsRelayUsed,
+-      screenShareSupported,
++      // The camera or the screen may start later in the call.
++      !disableVideoCompletely,
+     );
+-  }, [outStreamPromise, disableVideoCompletely, screenShareSupported]);
++  }, [outStreamPromise, disableVideoCompletely]);
+ 
+   useEffect(() => {
+     // For debugging.
+@@ -250,6 +260,73 @@ export default function App() {
+     };
+   }, [outStream, isOutAudioEnabled, isOutVideoEnabled, isScreenSharing]);
+ 
++  const [hasCamera, setHasCamera] = useState(true);
++  useEffect(() => {
++    const checkCamera = async () => {
++      const devices = await navigator.mediaDevices.enumerateDevices();
++      setHasCamera(devices.some((d) => d.kind === "videoinput"));
++    };
++    checkCamera();
++    navigator.mediaDevices.addEventListener("devicechange", checkCamera);
++    return () =>
++      navigator.mediaDevices.removeEventListener("devicechange", checkCamera);
++  }, []);
++
++  // The camera is open only while it is on. `track.enabled = false` is not
++  // enough: we would send black frames, but the camera, and its light,
++  // would stay on. See https://github.com/deltachat/calls-webapp/issues/92.
++  const closeCamera = useCallback((stream: MediaStream) => {
++    stream.getVideoTracks().forEach((t) => {
++      stream.removeTrack(t);
++      t.stop();
++    });
++  }, []);
++  // Prevents opening the camera twice, e.g. on a double click.
++  const isTogglingCameraRef = useRef(false);
++  const [cameraFailed, setCameraFailed] = useState(false);
++  const startCamera = useCallback(async () => {
++    if (isTogglingCameraRef.current) {
++      return;
++    }
++    isTogglingCameraRef.current = true;
++    try {
++      const stream = await outStreamPromise;
++      const cameraStream = await navigator.mediaDevices.getUserMedia({
++        video: cameraConstraints,
++      });
++      const [track] = cameraStream.getVideoTracks();
++      stream.addTrack(track);
++      try {
++        await manager.replaceOutgoingVideoTrack(track);
++      } catch (error) {
++        closeCamera(stream);
++        throw error;
++      }
++      setCameraFailed(false);
++      setIsOutVideoEnabled(true);
++    } catch (error) {
++      console.error("Failed to start the camera", error);
++      setCameraFailed(true);
++    } finally {
++      isTogglingCameraRef.current = false;
++    }
++  }, [manager, outStreamPromise, closeCamera]);
++  const stopCamera = useCallback(async () => {
++    if (isTogglingCameraRef.current) {
++      return;
++    }
++    isTogglingCameraRef.current = true;
++    try {
++      setIsOutVideoEnabled(false);
++      closeCamera(await outStreamPromise);
++      await manager.replaceOutgoingVideoTrack(null);
++    } catch (error) {
++      console.error("Failed to stop sending the camera", error);
++    } finally {
++      isTogglingCameraRef.current = false;
++    }
++  }, [manager, outStreamPromise, closeCamera]);
++
+   // Prevents opening a second picker while the first one is still open,
+   // which would leave the first screen capture running with no way to stop it.
+   const isStartingScreenShareRef = useRef(false);
+@@ -288,27 +365,25 @@ export default function App() {
+       // Camera and screen are mutually exclusive video sources.
+       // Turn the camera off, so that it doesn't come back
+       setIsOutVideoEnabled(false);
++      closeCamera(await outStreamPromise);
+     } finally {
+       isStartingScreenShareRef.current = false;
+     }
+-  }, [manager]);
++  }, [manager, outStreamPromise, closeCamera]);
+ 
+   const stopScreenShare = useCallback(async () => {
+     if (screenStream == null) {
+       return;
+     }
+     setScreenStream(null);
+-    // The camera track keeps its `enabled` state
+-    // (off, unless the user clicked "Start camera" to stop sharing),
+-    // so this does not turn the camera on by itself.
+-    const cameraTrack = outStream?.getVideoTracks()[0] ?? null;
++    // This does not turn the camera on: it was closed when sharing started.
+     try {
+-      await manager.replaceOutgoingVideoTrack(cameraTrack);
++      await manager.replaceOutgoingVideoTrack(null);
+     } catch (error) {
+-      console.error("Failed to switch back to the camera", error);
++      console.error("Failed to stop sending the screen", error);
+     }
+     screenStream.getTracks().forEach((t) => t.stop());
+-  }, [manager, outStream, screenStream]);
++  }, [manager, screenStream]);
+ 
+   // E.g. the user clicked "Stop sharing" in the browser or OS UI.
+   useEffect(() => {
+@@ -322,9 +397,8 @@ export default function App() {
+ 
+   const outStreamHasAudioTrack =
+     outStream == undefined || outStream.getAudioTracks().length >= 1;
+-  const outStreamHasVideoTrack =
+-    !disableVideoCompletely &&
+-    (outStream == undefined || outStream.getVideoTracks().length >= 1);
++  const showCameraButton =
++    !disableVideoCompletely && (hasCamera || isOutVideoEnabled);
+ 
+   const acceptCall: null | (() => void) =
+     state === "promptingUserToAcceptCall" ? () => manager.acceptCall() : null;
+@@ -388,7 +462,11 @@ export default function App() {
+     isOutAudioEnabled && outStreamHasAudioTrack
+       ? "Mute microphone"
+       : "Unmute microphone";
+-  const toggleVideoLabel = isOutVideoEnabled ? "Stop camera" : "Start camera";
++  const toggleVideoLabel = isOutVideoEnabled
++    ? "Stop camera"
++    : cameraFailed
++      ? "Could not start the camera. Try again"
++      : "Start camera";
+   const toggleScreenShareLabel = isScreenSharing
+     ? "Stop sharing screen"
+     : "Share screen";
+@@ -430,7 +508,11 @@ export default function App() {
+           )}
+         </div>
+ 
+-        <VideoThumbnail videoRef={outVidRef} isScreen={isScreenSharing} />
++        <VideoThumbnail
++          videoRef={outVidRef}
++          isScreen={isScreenSharing}
++          hide={!isOutVideoEnabled && !isScreenSharing}
++        />
+       </div>
+       <div
+         style={{
+@@ -482,19 +564,19 @@ export default function App() {
+             <MaterialSymbolsMicOff />
+           )}
+         </Button>
+-        {outStreamHasVideoTrack && (
++        {showCameraButton && (
+           <Button
+             aria-label={toggleVideoLabel}
+             title={toggleVideoLabel}
+-            onClick={() => {
++            onClick={async () => {
+               if (isScreenSharing) {
+                 // The camera is off while sharing, so this starts it,
+                 // replacing the screen.
+-                stopScreenShare();
+-                setIsOutVideoEnabled(true);
++                await stopScreenShare();
++                await startCamera();
+                 return;
+               }
+-              setIsOutVideoEnabled((v) => !v);
++              await (isOutVideoEnabled ? stopCamera() : startCamera());
+             }}
+             style={buttonsStyle}
+           >
+diff --git a/src/components/VideoThumbnail.tsx b/src/components/VideoThumbnail.tsx
+index 923a3bb..ae56a7b 100644
+--- a/src/components/VideoThumbnail.tsx
++++ b/src/components/VideoThumbnail.tsx
+@@ -18,11 +18,19 @@ interface Props {
+    * A screen must not be mirrored.
+    */
+   isScreen?: boolean;
++  /**
++   * Nothing to show: neither the camera nor the screen is on.
++   */
++  hide?: boolean;
+ }
+ 
+-export default function VideoThumbnail({ videoRef, isScreen = false }: Props) {
++export default function VideoThumbnail({
++  videoRef,
++  isScreen = false,
++  hide = false,
++}: Props) {
+   return (
+-    <div style={containerStyle}>
++    <div style={{ ...containerStyle, display: hide ? "none" : undefined }}>
+       <video
+         poster="data:image/gif;base64,R0lGODlhAQABAIAAAP///wAAACH5BAEAAAAALAAAAAABAAEAAAICRAEAOw=="
+         style={{
+diff --git a/src/lib/calls.ts b/src/lib/calls.ts
+index 597b6d6..e968946 100644
+--- a/src/lib/calls.ts
++++ b/src/lib/calls.ts
+@@ -59,6 +59,10 @@ export class CallsManager {
+   private iceTricklingBuffer: Array<RTCIceCandidate | null>;
+   private mutedStateDataChannelOpen: Promise<void>;
+   private videoTransceiver?: RTCRtpTransceiver;
++  /**
++   * Whether the tracks of `outStream` have been added to the connection.
++   */
++  private outStreamAdded = false;
+ 
+   constructor(
+     private outStreamPromise: Promise<MediaStream>,
+@@ -68,7 +72,8 @@ export class CallsManager {
+     onIsRelayUsedChange: (relayUsed: null | boolean) => void,
+     /**
+      * Whether we want to be able to send video
+-     * even if we don't have a camera, e.g. to share the screen.
++     * even if we start without a camera track,
++     * e.g. to turn the camera on later, or to share the screen.
+      */
+     private canSendVideoWithoutCamera: boolean = false,
+   ) {
+@@ -288,6 +293,7 @@ export class CallsManager {
+         this.videoTransceiver.direction = "sendrecv";
+         this.videoTransceiver.sender.setStreams(outStream);
+       }
++      this.outStreamAdded = true;
+       this.peerConnection.setLocalDescription(
+         await this.peerConnection.createAnswer(),
+       );
+@@ -399,6 +405,7 @@ export class CallsManager {
+       // without a stream, and thus wouldn't display it.
+       this.videoTransceiver.sender.setStreams(outStream);
+     }
++    this.outStreamAdded = true;
+     this.peerConnection.setLocalDescription(
+       await this.peerConnection.createOffer(),
+     );
+@@ -446,8 +453,14 @@ export class CallsManager {
+    * Replace the video track that we send to the remote,
+    * without renegotiation.
+    * `null` stops sending video.
++   *
++   * Before the call has started this does nothing:
++   * the call will start with the tracks that `outStream` has by then.
+    */
+   async replaceOutgoingVideoTrack(track: MediaStreamTrack | null) {
++    if (!this.outStreamAdded) {
++      return;
++    }
+     if (this.videoTransceiver == undefined) {
+       throw new Error("cannot replace video track: no video transceiver yet");
+     }

@@ -91,6 +91,9 @@ MARK=dL7pKGdnNz796PbbjQWNKmHXBZaB9tsX
 f="$APP/Contents/Frameworks/Electron Framework.framework/Versions/A/Electron Framework"
 set_=$(LC_ALL=C grep -a -o "$MARK..........." "$f" | LC_ALL=C cut -c35- | sort -u) || true
 [ "$set_" = "$FUSES" ] || die "the fuses are \"$set_\", not $FUSES: anyone's script could run in this app"
+# a build for our tests may be driven from outside, and is never given out
+"$APP/Contents/MacOS/VoiceMode" --remote-debugging-port=0 --version > /dev/null 2>&1 && door=0 || door=$?
+[ "$door" = 3 ] || die "it starts with the debugging port open: was it built with FM_TEST_BUILD?"
 
 notarize() { # FILE
   local r id status

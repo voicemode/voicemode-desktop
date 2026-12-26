@@ -9,6 +9,11 @@
   display: flex;
   flex-direction: column;
 
+  // fm: the row of tabs goes by the width of this part, not of the window:
+  // the list of chats can be dragged wide
+  position: relative;
+  container: chat-view / inline-size;
+
   .chatNavbar {
     @include navbar.navbar;
     display: flex;
@@ -85,4 +90,129 @@
       margin: 0.5rem 1rem;
     }
   }
+}
+
+// fm: the tabs of a chat with an agent
+.contactTabs {
+  display: flex;
+  flex: none;
+  gap: 2px;
+  padding: 3px;
+  border-radius: 9px;
+  background-color: color-mix(in srgb, var(--navBarText) 9%, transparent);
+}
+
+.contactTab {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 4px 12px;
+  border: none;
+  border-radius: 7px;
+  background: none;
+  color: var(--navBarText);
+  opacity: 0.75;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+
+  svg {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  &:hover {
+    opacity: 1;
+  }
+
+  &.current {
+    opacity: 1;
+    font-weight: 600;
+    background-color: color-mix(in srgb, var(--navBarText) 20%, transparent);
+  }
+}
+
+.withTabs :global(.views) {
+  // as wide as the name at the other side, so that the tabs are in the middle
+  flex: 1 1 0;
+  justify-content: flex-end;
+}
+
+// four tabs are 372 wide: at 740 the name at their side has 184 with its
+// picture, and at 645, behind the back button, it had 114
+@container chat-view (max-width: 740px) {
+  .chatAndNavbar .chatNavbar.withTabs {
+    flex-wrap: wrap;
+    height: auto;
+
+    .chatNavbarHeadingWrapper,
+    :global(.views) {
+      height: var(--navBarHeight);
+      display: flex;
+      align-items: center;
+    }
+
+    :global(.views) {
+      flex: none;
+    }
+
+    // a break before the tabs: the name shrinks to nothing, so that by width
+    // alone everything would stay in one row
+    &::after {
+      content: '';
+      order: 1;
+      flex: 0 0 100%;
+    }
+  }
+
+  .contactTabs {
+    order: 2;
+    margin: 0 auto 7px;
+  }
+}
+
+// the place an app's tag is laid over
+.appTab {
+  flex-grow: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  background-color: var(--bgPrimary);
+  color: var(--textPrimary);
+
+  &[hidden] {
+    display: none;
+  }
+}
+
+// fm: the Artifacts tab: what the button with the four squares opened as a
+// dialog (dialogs/MediaView) lies here in the chat's own place
+.artifactsTab {
+  flex: 1 1 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background-color: var(--bgPrimary);
+  color: var(--textPrimary);
+
+  // the last row's margin is part of what scrolls, as in the dialog
+  div:has(> :global(.item)) {
+    margin-bottom: 10px;
+  }
+}
+
+// holds the tags; its own box takes no click
+.appLayer {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
 }

@@ -6,6 +6,8 @@ import { spawn, type ChildProcess } from 'child_process'
 import { access, mkdir, readFile, rm, writeFile } from 'fs/promises'
 import { join } from 'path'
 
+import { WINDOW_COMES_MS } from '@deltachat-desktop/shared/agentSetup.js'
+
 import type {
   AgentSetupAction,
   AgentSetupResult,
@@ -15,7 +17,7 @@ export const INSTALLER_URL = 'https://sessionkit.ai/install.sh'
 
 /** the installer's exit code when the person answered no */
 const DECLINED = 4
-const PATH_MARK = '__voicemode_path__'
+const MARK = '__voicemode_env__'
 
 export type Ran = { code: number | null; text: string }
 
@@ -83,15 +85,18 @@ const quoted = (text: string) => `'${text.replaceAll("'", "'\\''")}'`
  * An app opened from the Finder has a short PATH, and with it the installer
  * shows a false plan. The installer changes the shell's own files, so this is
  * asked for each run and not once. A shell that does not answer in time leaves
- * the PATH as it is.
+ * the PATH as it is. AGENTS_DIR moves the kit's agent files, and `session
+ * start` in Terminal has it from the same shell files.
  */
 export async function shellEnv(
   shell = process.env.SHELL ?? '/bin/zsh'
 ): Promise<NodeJS.ProcessEnv> {
-  const ask = `printf '%s' ${PATH_MARK} "$PATH" ${PATH_MARK}`
+  const ask = `printf '%s' ${MARK} "$PATH" ${MARK} "$AGENTS_DIR" ${MARK}`
   const { text } = await run(shell, ['-ilc', ask], process.env, 8000)
-  const path = text.split(PATH_MARK)[1]
-  return path ? { ...process.env, PATH: path } : process.env
+  const [, path, agents] = text.split(MARK)
+  if (!path) return process.env
+  const env = { ...process.env, PATH: path }
+  return agents ? { ...env, AGENTS_DIR: agents } : env
 }
 
 /** Whether the kit's default agent may become the Operator without a question:
@@ -111,30 +116,69 @@ export const mayBeOperator = {
   },
 }
 
-/** Runs these lines in a new Terminal window. */
-export async function openInTerminal(
-  host: AgentSetupHost,
-  file: string,
-  lines: string[]
-): Promise<Ran> {
-  const command = join(host.dir, file)
-  await mkdir(host.dir, { recursive: true })
-  await rm(command, { force: true })
-  await writeFile(command, ['#!/bin/bash', ...lines, ''].join('\n'), {
-    mode: 0o700,
-  })
-  // by name: a .command file can belong to another terminal on their Mac
-  const args = ['-a', 'Terminal', command]
-  return run(host.open ?? '/usr/bin/open', args, process.env, 30_000)
+/** A Terminal window that runs a file of ours, and is known again by it. */
+export class TerminalWindow {
+  private readonly file: string
+  /** when it was opened, until it is seen */
+  private openedAt = 0
+
+  constructor(
+    private readonly host: AgentSetupHost,
+    name: string
+  ) {
+    this.file = join(host.dir, name)
+  }
+
+  private terminal(args: string[]): Promise<Ran> {
+    // by name: a .command file can belong to another terminal on their Mac
+    const open = this.host.open ?? '/usr/bin/open'
+    return run(open, ['-a', 'Terminal', ...args], process.env, 30_000)
+  }
+
+  /** Runs these lines in a new window. */
+  async open(lines: string[]): Promise<Ran> {
+    await mkdir(this.host.dir, { recursive: true })
+    await rm(this.file, { force: true })
+    await writeFile(this.file, ['#!/bin/bash', ...lines, ''].join('\n'), {
+      mode: 0o700,
+    })
+    const ran = await this.terminal([this.file])
+    if (ran.code === 0) this.openedAt = Date.now()
+    return ran
+  }
+
+  /** Brings it to the front. */
+  show(): Promise<Ran> {
+    return this.terminal([])
+  }
+
+  /** It is there for as long as its script runs. */
+  async there(): Promise<boolean> {
+    const pattern = this.file.replace(/[\\^$.*+?()[\]{}|]/g, '\\$&')
+    const ask = ['-f', pattern]
+    const { code } = await run('/usr/bin/pgrep', ask, process.env, 15_000)
+    // from here on, no window means that it was closed
+    if (code === 0) this.openedAt = 0
+    return code === 0
+  }
+
+  /** Opened a moment ago and not seen yet. */
+  coming(): boolean {
+    return Date.now() - this.openedAt < WINDOW_COMES_MS
+  }
 }
 
 export class AgentSetup {
   private readonly script: string
   private readonly codeFile: string
+  private readonly terminal: TerminalWindow
+  /** two presses are one window */
+  private installing: Promise<AgentSetupResult> | null = null
 
   constructor(private readonly host: AgentSetupHost) {
     this.script = join(host.dir, 'install.sh')
     this.codeFile = join(host.dir, 'install.exit')
+    this.terminal = new TerminalWindow(host, 'install.command')
   }
 
   async act(action: AgentSetupAction, voice: boolean) {
@@ -143,7 +187,11 @@ export class AgentSetup {
       case 'check':
         return this.check(voice)
       case 'install':
-        return this.install(voice)
+        return (this.installing ??= this.install(voice).finally(
+          () => (this.installing = null)
+        ))
+      case 'window':
+        return this.window()
       case 'ended':
         return this.ended()
       case 'verify':
@@ -172,6 +220,8 @@ export class AgentSetup {
     await rm(this.codeFile, { force: true })
     await writeFile(this.script, script, { mode: 0o600 })
     const plan = await this.installer(['--dry-run'], voice)
+    // out of time: Homebrew goes on with what it was fetching
+    if (plan.code === null) return { state: 'slow', text: '' }
     if (plan.code !== 0) return { state: 'refused', text: plan.text }
     const ready = await this.nothingMissing(voice)
     return { state: ready ? 'ready' : 'plan', text: plan.text }
@@ -180,12 +230,14 @@ export class AgentSetup {
   /** Runs the bytes `check` saved, in Terminal: Homebrew asks for the Mac's
    * password, and we never ask for that in a window of ours. */
   private async install(voice: boolean): Promise<AgentSetupResult> {
+    // never a second installer beside the first, whatever the page showed
+    if ((await this.ended()).state === 'waiting') return this.window()
     await rm(this.codeFile, { force: true })
     const env = await shellEnv(this.host.shell)
     const had = await run('session', ['path', 'agent', '--config'], env, 30_000)
     // no such command: the kit is not on this Mac yet
     if (had.text.includes('ENOENT')) await mayBeOperator.say(this.host)
-    const { code, text } = await openInTerminal(this.host, 'install.command', [
+    const { code, text } = await this.terminal.open([
       `/bin/bash ${quoted(this.script)}${voice ? '' : ' --no-speech'}`,
       `echo $? > ${quoted(this.codeFile)}`,
     ])
@@ -197,19 +249,25 @@ export class AgentSetup {
     return /^\d+\n$/.test(text) ? Number(text) : null
   }
 
-  private async ended(): Promise<AgentSetupResult> {
-    const ended = (await this.code()) !== null
-    return { state: ended ? 'stopped' : 'waiting', text: '' }
+  private async window(): Promise<AgentSetupResult> {
+    const { text } = await this.terminal.show()
+    return { state: 'waiting', text }
   }
 
-  /** The installer says whether anything is missing. A closed window leaves no
-   * exit code, and a code of 0 can leave steps for the person, so the code
-   * only picks the words. */
+  /** Without a code and without its window, it was closed halfway. */
+  private async ended(): Promise<AgentSetupResult> {
+    // the window first: its script writes the code, and then it ends
+    const open = (await this.terminal.there()) || this.terminal.coming()
+    if ((await this.code()) !== null) return { state: 'stopped', text: '' }
+    return { state: open ? 'waiting' : 'closed', text: '' }
+  }
+
+  /** The installer says whether anything is missing. A code of 0 can leave
+   * steps for the person, so the code only picks the words. */
   private async verify(voice: boolean): Promise<AgentSetupResult> {
     if (await this.nothingMissing(voice)) return { state: 'ready', text: '' }
-    const code = await this.code()
-    if (code === null) return { state: 'waiting', text: '' }
-    return { state: code === DECLINED ? 'declined' : 'stopped', text: '' }
+    if ((await this.code()) === DECLINED) return { state: 'declined', text: '' }
+    return this.ended()
   }
 }
 

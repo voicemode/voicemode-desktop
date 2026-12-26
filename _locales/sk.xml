@@ -1142,7 +1142,7 @@
     <string name="delta_chat_homepage">Stránka Delta Chat</string>
     <string name="contribute">Prispieť</string>
     <string name="global_menu_help_report_desktop">Nahlásiť problém</string>
-    <string name="global_menu_help_about_desktop">O aplikácii VoiceMode</string>
+    <string name="global_menu_help_about_desktop">O aplikácii VoiceMode Desktop</string>
     <string name="global_menu_file_open_desktop">Otvoriť VoiceMode</string>
     <string name="global_menu_minimize_to_tray">Minimalizovať</string>
     <string name="no_account_selected">Vyberte účet, alebo si vytvorte nový</string>

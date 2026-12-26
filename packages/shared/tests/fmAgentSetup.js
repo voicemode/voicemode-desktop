@@ -29,13 +29,22 @@ const INSTALLER = `#!/usr/bin/env bash
 main() {
   echo "$* PATH=$PATH" >> "$AGENT_TEST/calls"
   case "$1" in
-    --dry-run) echo "the plan: $*"; exit "$(cat "$AGENT_TEST/dry" 2>/dev/null || echo 0)" ;;
+    --dry-run) echo "the plan: $*"; [[ -e "$AGENT_TEST/stuck" ]] && kill -9 $$
+      exit "$(cat "$AGENT_TEST/dry" 2>/dev/null || echo 0)" ;;
     --check) [[ -e "$AGENT_TEST/installed" && ":$PATH:" == *:/new/brew:* ]] ;;
-    *) exit "$(cat "$AGENT_TEST/answer" 2>/dev/null || echo 0)" ;;
+    *) while [[ -e "$AGENT_TEST/asks" ]]; do sleep 0.05; done
+      exit "$(cat "$AGENT_TEST/answer" 2>/dev/null || echo 0)" ;;
   esac
 }
 main "$@"
 `
+
+/** Terminal: it runs what it is given, and says each time that it was called */
+const TERMINAL = `
+printf '%s\n' "$@" > "$AGENT_TEST/opened"; echo "\${3##*/}" >> "$AGENT_TEST/opens"
+[[ -n "$3" ]] || exit 0
+"$3" > /dev/null 2>&1 &
+echo $! > "$AGENT_TEST/terminal"`
 
 describe('fm: set up your agent', () => {
   /** @type {string} */ let dir
@@ -64,6 +73,16 @@ describe('fm: set up your agent', () => {
     })
   /** what Terminal does with the file it is given */
   const terminal = () => spawnSync(read('opened').split('\n')[2])
+  /** each time Terminal was opened: with what, or '' to come to the front */
+  const opens = () => read('opens').split('\n').slice(0, -1)
+  /** closes that window, and all that runs in it */
+  const closeWindow = () => {
+    if (!existsSync(file('terminal'))) return
+    const pid = read('terminal').trim()
+    spawnSync('/usr/bin/pkill', ['-P', pid])
+    spawnSync('/bin/kill', [pid])
+    rmSync(file('terminal'))
+  }
 
   before(async () => {
     const built = mkdtempSync(join(tmpdir(), 'agent-built-'))
@@ -85,6 +104,7 @@ describe('fm: set up your agent', () => {
     page = make()
   })
   afterEach(() => {
+    closeWindow()
     delete process.env.AGENT_TEST
     rmSync(dir, { recursive: true, force: true })
   })
@@ -121,7 +141,7 @@ describe('fm: set up your agent', () => {
   it('asks the shell again after the install, which changes its PATH', async () => {
     await page.act('check', true)
     writeFileSync(file('installed'), '')
-    expect((await page.act('verify', true)).state).to.equal('waiting')
+    expect((await page.act('verify', true)).state).to.equal('closed')
     writeFileSync(file('path'), '/new/brew:/usr/bin:/bin')
     expect((await page.act('verify', true)).state).to.equal('ready')
   })
@@ -146,8 +166,8 @@ describe('fm: set up your agent', () => {
   it('a shell that never ends is given up, with its jobs', async function () {
     this.timeout(15_000)
     await page.act('check', true)
-    page.host.shell = tool('stuck', 'sleep 60 & sleep 60')
-    expect((await page.act('verify', true)).state).to.equal('waiting')
+    page.host.shell = tool('stuck-shell', 'sleep 60 & sleep 60')
+    expect((await page.act('verify', true)).state).to.equal('closed')
     expect(calls().trim().split('\n').pop()).to.include(
       `PATH=${process.env.PATH}`
     )
@@ -174,20 +194,70 @@ describe('fm: set up your agent', () => {
     tool('bin/session', 'echo /its/folder')
     await page.act('install', true)
     expect(existsSync(file("the app's data/operator.yes"))).to.equal(false)
+    terminal()
     rmSync(file('bin/session'))
     await page.act('install', true)
     expect(existsSync(file("the app's data/operator.yes"))).to.equal(true)
   })
 
-  it('a closed window: no code, and the installer still gives the tick', async () => {
-    await page.act('check', true)
-    await page.act('install', true)
-    expect((await page.act('ended', true)).state).to.equal('waiting')
-    expect((await page.act('verify', true)).state).to.equal('waiting')
-    writeFileSync(file('installed'), '')
-    writeFileSync(file('path'), '/new/brew:/usr/bin:/bin')
-    expect((await page.act('ended', true)).state).to.equal('waiting')
-    expect((await page.act('verify', true)).state).to.equal('ready')
+  describe('its window', () => {
+    const now = Date.now
+    const ask = async (/** @type {string} */ action) =>
+      (await page.act(action, true)).state
+    beforeEach(async () => {
+      page = make({ open: tool('terminal-app', TERMINAL) })
+      writeFileSync(file('asks'), '')
+      await page.act('check', true)
+    })
+    afterEach(() => {
+      Date.now = now
+    })
+
+    it('is waited for, shown, and never one of two', async () => {
+      expect(await ask('install')).to.equal('waiting')
+      expect(await ask('ended')).to.equal('waiting')
+      expect(await ask('verify')).to.equal('waiting')
+      expect(await ask('window')).to.equal('waiting')
+      expect(await ask('install')).to.equal('waiting')
+      expect(opens()).to.deep.equal(['install.command', '', ''])
+    })
+
+    it('closed halfway: said at once, and the installer still gives the tick', async () => {
+      await page.act('install', true)
+      expect(await ask('ended')).to.equal('waiting')
+      closeWindow()
+      expect(await ask('ended')).to.equal('closed')
+      expect(await ask('verify')).to.equal('closed')
+      writeFileSync(file('installed'), '')
+      writeFileSync(file('path'), '/new/brew:/usr/bin:/bin')
+      expect(await ask('verify')).to.equal('ready')
+      // and it may be opened again
+      expect(await ask('install')).to.equal('waiting')
+      expect(opens()).to.deep.equal(['install.command', 'install.command'])
+    })
+
+    it('two presses at once open one', async () => {
+      await Promise.all([page.act('install', true), page.act('install', true)])
+      expect(opens()).to.deep.equal(['install.command'])
+    })
+
+    it('is on its way for ten seconds, and then it was closed', async () => {
+      tool('terminal-app', 'echo "${3##*/}" >> "$AGENT_TEST/opens"')
+      await page.act('install', true)
+      expect(await ask('ended')).to.equal('waiting')
+      await page.act('install', true)
+      expect(opens()).to.deep.equal(['install.command', ''])
+      Date.now = () => now() + 10_000
+      expect(await ask('ended')).to.equal('closed')
+    })
+  })
+
+  it('a check that ran out of time says so, and shows no half a plan', async () => {
+    writeFileSync(file('stuck'), '')
+    expect(await page.act('check', true)).to.deep.equal({
+      state: 'slow',
+      text: '',
+    })
   })
 
   for (const [answer, state] of [
@@ -252,7 +322,7 @@ describe('fm: set up your agent', () => {
         throw new Error('fetched')
       },
     })
-    for (const action of ['check', 'install', 'ended', 'verify'])
+    for (const action of ['check', 'install', 'window', 'ended', 'verify'])
       expect((await page.act(action, true)).state).to.equal('unsupported')
     expect(calls()).to.equal('')
     expect(existsSync(file('opened'))).to.equal(false)

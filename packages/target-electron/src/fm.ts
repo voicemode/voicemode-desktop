@@ -7,3 +7,9 @@ import { app } from 'electron'
 export function isVoiceModeBuild(): boolean {
   return app.getName() === 'VoiceMode'
 }
+
+/** True in an app that people get. A build made for a test (bin/build.js) and
+ * one that is run from the source keep the switches a developer needs. */
+export function isGivenOut(): boolean {
+  return app.isPackaged && !process.env.FM_TEST_BUILD
+}

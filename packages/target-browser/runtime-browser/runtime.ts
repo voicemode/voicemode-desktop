@@ -154,6 +154,9 @@ class BrowserRuntime implements Runtime {
     | undefined
 
   // not used in browser - other reasons
+  onWebxdcTabEnded: undefined
+  onWebxdcTabKey: undefined
+  onWebxdcTabFileOver: undefined
   onResumeFromSleep: (() => void) | undefined
   onOpenQrUrl: ((url: string) => void) | undefined
   onToggleNotifications: (() => void) | undefined
@@ -174,6 +177,14 @@ class BrowserRuntime implements Runtime {
     _send: boolean
   ): Promise<number | null> {
     return Promise.resolve(null)
+  }
+
+  // a browser has no tag that keeps an app apart
+  openWebxdcTab(): Promise<null> {
+    return Promise.resolve(null)
+  }
+  closeWebxdcTab(): Promise<void> {
+    return Promise.resolve()
   }
 
   agentSetup(): Promise<AgentSetupResult> {

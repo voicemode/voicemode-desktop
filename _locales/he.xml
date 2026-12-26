@@ -1121,7 +1121,7 @@
     <string name="delta_chat_homepage">דף הבית של Delta Chat</string>
     <string name="contribute">תרום</string>
     <string name="global_menu_help_report_desktop">דווח על בעיה</string>
-    <string name="global_menu_help_about_desktop">אודות VoiceMode</string>
+    <string name="global_menu_help_about_desktop">אודות VoiceMode Desktop</string>
     <string name="global_menu_file_open_desktop">פתח את VoiceMode</string>
     <string name="global_menu_minimize_to_tray">צמצם</string>
     <string name="no_account_selected">בחר פרופיל או צור פרופיל חדש</string>

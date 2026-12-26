@@ -71,6 +71,8 @@ describe('/shared/fmFirstFriend', () => {
       expect(firstFriendCard('new', false, first)).to.equal('call')
       expect(firstFriendCard('called', true, first)).to.equal('own')
       expect(firstFriendCard('called', false, first)).to.equal(null)
+      expect(firstFriendCard('installed', true, first)).to.equal('installed')
+      expect(firstFriendCard('installed', false, first)).to.equal(null)
       expect(firstFriendCard('late:Ada', true, first)).to.equal('late')
       expect(firstFriendCard('late:Ada', false, first)).to.equal(null)
       for (const able of [true, false]) {
@@ -88,6 +90,19 @@ describe('/shared/fmFirstFriend', () => {
     expect(read(`${src}components/dialogs/SetUpAgent/ConnectAgent.tsx`))
       .to.include('await keepFirstFriend(accountId, null)')
       .and.include('await keepFirstFriend(accountId, `late:$')
+  })
+  it("the profile's other devices hear whom it met, once they have met", () => {
+    const src = 'packages/frontend/src/'
+    const friend = read(`${src}backend/firstFriend.ts`)
+    expect(friend).to.match(/\.acceptChat\(accountId, chatId\)\s+\.catch\(/)
+    expect(friend).to.match(
+      /canSend\) return null\s+await acceptOnOtherDevices\(accountId, chatId\)\s+return chatId/
+    )
+    expect(
+      read(`${src}components/dialogs/SetUpAgent/ConnectAgent.tsx`)
+    ).to.match(
+      /state === 'write'\) \{[^}]*await acceptOnOtherDevices\(accountId, chatId\)/
+    )
   })
   it('nothing goes out but by the press', () => {
     const card = read('packages/frontend/src/components/FirstFriend/Polly.tsx')

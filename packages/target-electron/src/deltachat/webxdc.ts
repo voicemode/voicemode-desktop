@@ -1,6 +1,7 @@
 import { app, BrowserWindow, protocol, session, screen } from 'electron/main'
 import Mime from 'mime-types'
 import { Menu, nativeImage, dialog, IpcMainInvokeEvent } from 'electron'
+import type { WebContents, WebPreferences } from 'electron'
 import { join } from 'path'
 import { platform } from 'os'
 import { readdir, readFile, stat, rmdir, writeFile } from 'fs/promises'
@@ -10,6 +11,12 @@ import { getLogger } from '@deltachat-desktop/shared/logger.js'
 import { getConfigPath, htmlDistDir } from '../application-constants.js'
 import { truncateText } from '@deltachat-desktop/shared/util.js'
 import { oneAtATime, pickGuide } from '@deltachat-desktop/shared/guideXdc.js'
+import {
+  contactTabs,
+  newestSessionView,
+  tabFacts,
+  tabOfKey,
+} from '@deltachat-desktop/shared/contactTabs.js'
 import { tx } from '../load-translations.js'
 import {
   Bounds,
@@ -30,6 +37,7 @@ import { Server } from 'net'
 import { openHelpWindow } from '../windows/help.js'
 import { getCurrentLocaleDate } from '../load-translations.js'
 import { openExternalHttpOrPromptToCopy } from './link-clicks.js'
+import { giveTicket, goodbye } from './webxdc-tab.js'
 
 const log = getLogger('main/deltachat/webxdc')
 
@@ -43,7 +51,11 @@ let bundledGuide: Buffer | null = null
 const guideOpens = new Map<string, Promise<void>>()
 
 type AppInstance = {
-  win: BrowserWindow
+  contents: WebContents
+  /** its own window; null for an app in a tab of the main window */
+  win: BrowserWindow | null
+  /** ends it, wherever it is */
+  close(): void
   msgId: number
   accountId: number
   internet_access: boolean
@@ -121,6 +133,24 @@ const DEFAULT_SIZE_MAP: Size = {
   width: 1000,
   height: 800,
 }
+
+/** What every app runs with, in its own window or in a tab */
+const appPreferences = (partition: string) =>
+  ({
+    partition,
+    sandbox: true,
+    contextIsolation: true,
+    webSecurity: true,
+    nodeIntegration: false,
+    navigateOnDragDrop: false,
+    javascript: true,
+    preload: join(htmlDistDir(), 'webxdc-preload.js'),
+  }) satisfies WebPreferences
+
+const loadAppURL = (contents: WebContents, url: string) =>
+  contents.loadURL(url, {
+    extraHeaders: 'Content-Security-Policy: ' + CSP,
+  })
 
 /**
  * see [docs/WEBXDC.md](../../docs/WEBXDC.md) for a detailed
@@ -302,6 +332,112 @@ export default class DCWebxdc {
       }
     }
 
+    /** -> the partition, its session made and closed to the network */
+    const readySession = async (accountId: number, internetAccess: boolean) => {
+      const partition = partitionKeyFromAccountId(accountId, internetAccess)
+      existing_sessions[partition] ??= createSession(
+        accountId,
+        partition,
+        internetAccess
+      )
+      // Even if the session already exists,
+      // make sure to `await` its initialization.
+      await (existing_sessions[partition] satisfies Promise<void>)
+      return partition
+    }
+
+    const instanceOf = (
+      accountId: number,
+      msgId: number,
+      webxdcInfo: T.WebxdcMessageInfo,
+      displayname: string | null | undefined,
+      place: Pick<AppInstance, 'contents' | 'win' | 'close'>
+    ): AppInstance => ({
+      ...place,
+      devToolsConfirmed: false,
+      accountId,
+      msgId,
+      internet_access: webxdcInfo['internetAccess'],
+      selfAddr: webxdcInfo.selfAddr || 'unknown@unknown',
+      // Do not use a translated `'unnamed'`
+      // so as to not unintentionally leak the user's locale.
+      displayName: displayname || 'Unnamed',
+      sendUpdateInterval: webxdcInfo.sendUpdateInterval,
+      sendUpdateMaxSize: webxdcInfo.sendUpdateMaxSize,
+      isAppSender: webxdcInfo.isAppSender,
+      isBroadcast: webxdcInfo.isBroadcast,
+    })
+
+    /** The webxdc API's calls, for an app in its own window or in a tab */
+    const serve = (
+      contents: WebContents,
+      accountId: number,
+      msg_id: number,
+      exitFullscreen: () => void
+    ) => {
+      // Listening on the whole window is not required,
+      // because the WebXDC API is only exposed on the main frame,
+      // we haven't set `nodeIntegrationInSubFrames: true`
+      const ipc = contents.mainFrame.ipc
+
+      ipc.handle('webxdc.exitFullscreen', async _event => exitFullscreen())
+
+      ipc.handle('webxdc.getAllUpdates', async (_event, serial = 0) => {
+        return await this.rpc.getWebxdcStatusUpdates(accountId, msg_id, serial)
+      })
+
+      ipc.handle('webxdc.sendUpdate', async (_event, update) => {
+        try {
+          return await this.rpc.sendWebxdcStatusUpdate(
+            accountId,
+            msg_id,
+            update,
+            ''
+          )
+        } catch (error) {
+          log.error('webxdc.sendUpdate failed:', error)
+          throw error
+        }
+      })
+
+      ipc.handle(
+        'webxdc.sendRealtimeData',
+        async (_event, update: number[]) => {
+          try {
+            return await this.rpc.sendWebxdcRealtimeData(
+              accountId,
+              msg_id,
+              update
+            )
+          } catch (error) {
+            log.error('webxdc.sendWebxdcRealtimeData failed:', error)
+            throw error
+          }
+        }
+      )
+
+      ipc.handle('webxdc.sendRealtimeAdvertisement', async _event => {
+        await this.rpc.sendWebxdcRealtimeAdvertisement(accountId, msg_id)
+      })
+
+      ipc.handle('webxdc.leaveRealtimeChannel', async _event => {
+        this.rpc.leaveWebxdcRealtime(accountId, msg_id)
+      })
+
+      ipc.handle(
+        'webxdc.sendToChat',
+        (
+          _event,
+          file: { file_name: string; file_content: string } | null,
+          text: string | null
+        ) => {
+          // forward to main window
+          send('webxdc.sendToChat', file, text, accountId)
+          main_window?.focus()
+        }
+      )
+    }
+
     /**
      * ipcMain handler for 'open-webxdc' event invoked by the renderer
      */
@@ -312,12 +448,6 @@ export default class DCWebxdc {
       defaultSize: Size = DEFAULT_SIZE_WEBXDC
     ) => {
       const { webxdcInfo, chatName, accountId, href } = p
-
-      const loadURL = (webxdcWindow: BrowserWindow, url: string) => {
-        webxdcWindow.webContents.loadURL(url, {
-          extraHeaders: 'Content-Security-Policy: ' + CSP,
-        })
-      }
 
       let fullHref: string | undefined = undefined
       const appId = `${accountId}.${msg_id}`
@@ -343,8 +473,12 @@ export default class DCWebxdc {
 
         fullHref = finalUrl.toString()
       }
+      if (open_apps[appId] && !open_apps[appId].win) {
+        // one app, one place: its tab ends first
+        await endTab(accountId, msg_id, 'window')
+      }
       const alreadyOpenApp = open_apps[appId]
-      if (alreadyOpenApp) {
+      if (alreadyOpenApp?.win) {
         log.warn(
           'webxdc instance for this app is already open, trying to focus it',
           { msg_id }
@@ -355,7 +489,7 @@ export default class DCWebxdc {
         }
         if (fullHref != undefined) {
           // passed from a WebxdcInfoMessage
-          loadURL(window, fullHref)
+          loadAppURL(window.webContents, fullHref)
         }
         window.focus()
         return
@@ -366,35 +500,18 @@ export default class DCWebxdc {
       // TODO intercept / deny network access - CSP should probably be disabled for testing
 
       // used by BrowserWindow
-      const partition = partitionKeyFromAccountId(
+      const partition = await readySession(
         accountId,
         webxdcInfo['internetAccess']
       )
-      if (existing_sessions[partition] == undefined) {
-        existing_sessions[partition] = createSession(
-          accountId,
-          partition,
-          webxdcInfo['internetAccess']
-        )
-      }
-      // Even if the session already exists,
-      // make sure to `await` its initialization.
-      await (existing_sessions[partition] satisfies Promise<void>)
 
       const webxdcWindow = new BrowserWindow({
         webPreferences: {
-          partition,
-          sandbox: true,
-          contextIsolation: true,
-          webSecurity: true,
-          nodeIntegration: false,
-          navigateOnDragDrop: false,
+          ...appPreferences(partition),
           // Devtools can only be opened from the "View / Developer" menu,
           // which asks the user to confirm the risk for this app first,
           // see `devToolsConfirmed`.
           devTools: true,
-          javascript: true,
-          preload: join(htmlDistDir(), 'webxdc-preload.js'),
         },
         title: makeTitle(webxdcInfo, chatName),
         alwaysOnTop: main_window?.isAlwaysOnTop(),
@@ -449,21 +566,18 @@ export default class DCWebxdc {
         }
       })
 
-      open_apps[appId] = {
-        win: webxdcWindow,
-        devToolsConfirmed: false,
+      const instance = instanceOf(
         accountId,
-        msgId: msg_id,
-        internet_access: webxdcInfo['internetAccess'],
-        selfAddr: webxdcInfo.selfAddr || 'unknown@unknown',
-        // Do not use a translated `'unnamed'`
-        // so as to not unintentionally leak the user's locale.
-        displayName: p.displayname || 'Unnamed',
-        sendUpdateInterval: webxdcInfo.sendUpdateInterval,
-        sendUpdateMaxSize: webxdcInfo.sendUpdateMaxSize,
-        isAppSender: webxdcInfo.isAppSender,
-        isBroadcast: webxdcInfo.isBroadcast,
-      }
+        msg_id,
+        webxdcInfo,
+        p.displayname,
+        {
+          contents: webxdcWindow.webContents,
+          win: webxdcWindow,
+          close: () => webxdcWindow.close(),
+        }
+      )
+      open_apps[appId] = instance
 
       const isMac = platform() === 'darwin'
 
@@ -597,7 +711,9 @@ export default class DCWebxdc {
       webxdcWindow.once('closed', () => {
         this.rpc.leaveWebxdcRealtime(accountId, msg_id)
 
-        delete open_apps[`${accountId}.${msg_id}`]
+        if (open_apps[appId] === instance) {
+          delete open_apps[appId]
+        }
       })
 
       const saveBounds = () => {
@@ -615,12 +731,7 @@ export default class DCWebxdc {
         saveBounds()
       })
 
-      // Listening on the whole window is not required,
-      // because the WebXDC API is only exposed on the main frame,
-      // we haven't set `nodeIntegrationInSubFrames: true`
-      const ipc = webxdcWindow.webContents.mainFrame.ipc
-
-      ipc.handle('webxdc.exitFullscreen', async _event => {
+      serve(webxdcWindow.webContents, accountId, msg_id, () => {
         // On Linux Electron hides the menu bar if we call
         // `setFullScreen(false)` and we're not already in full-screen,
         // so let's check for this.
@@ -629,62 +740,7 @@ export default class DCWebxdc {
         }
       })
 
-      ipc.handle('webxdc.getAllUpdates', async (_event, serial = 0) => {
-        return await this.rpc.getWebxdcStatusUpdates(accountId, msg_id, serial)
-      })
-
-      ipc.handle('webxdc.sendUpdate', async (_event, update) => {
-        try {
-          return await this.rpc.sendWebxdcStatusUpdate(
-            accountId,
-            msg_id,
-            update,
-            ''
-          )
-        } catch (error) {
-          log.error('webxdc.sendUpdate failed:', error)
-          throw error
-        }
-      })
-
-      ipc.handle(
-        'webxdc.sendRealtimeData',
-        async (_event, update: number[]) => {
-          try {
-            return await this.rpc.sendWebxdcRealtimeData(
-              accountId,
-              msg_id,
-              update
-            )
-          } catch (error) {
-            log.error('webxdc.sendWebxdcRealtimeData failed:', error)
-            throw error
-          }
-        }
-      )
-
-      ipc.handle('webxdc.sendRealtimeAdvertisement', async _event => {
-        await this.rpc.sendWebxdcRealtimeAdvertisement(accountId, msg_id)
-      })
-
-      ipc.handle('webxdc.leaveRealtimeChannel', async _event => {
-        this.rpc.leaveWebxdcRealtime(accountId, msg_id)
-      })
-
-      ipc.handle(
-        'webxdc.sendToChat',
-        (
-          _event,
-          file: { file_name: string; file_content: string } | null,
-          text: string | null
-        ) => {
-          // forward to main window
-          send('webxdc.sendToChat', file, text, accountId)
-          main_window?.focus()
-        }
-      )
-
-      loadURL(webxdcWindow, fullHref ?? appURL + '/index.html')
+      loadAppURL(webxdcWindow.webContents, fullHref ?? appURL + '/index.html')
 
       let denyPreventUnload = false
       // Otherwise the app can make itself uncloseable.
@@ -790,7 +846,7 @@ export default class DCWebxdc {
       (_ev, accountId: number, instanceId: number) => {
         const instance = open_apps[`${accountId}.${instanceId}`]
         if (instance) {
-          instance.win.webContents.send('webxdc.statusUpdate')
+          instance.contents.send('webxdc.statusUpdate')
         }
       }
     )
@@ -800,7 +856,7 @@ export default class DCWebxdc {
       async (_ev, accountId: number, instanceId: number, payload: number[]) => {
         const instance = open_apps[`${accountId}.${instanceId}`]
         if (instance) {
-          instance.win.webContents.send('webxdc.realtimeData', payload)
+          instance.contents.send('webxdc.realtimeData', payload)
         } else {
           log.info(
             `Received realtime data but there is no app instance ${accountId} ${instanceId}`
@@ -839,41 +895,200 @@ export default class DCWebxdc {
       (_ev, accountId: number) => deleteWebxdcAccountData(accountId)
     )
 
+    // after packaging all files are in asar dir, core needs real path
+    const guidePath = () =>
+      join(
+        htmlDistDir().replace('app.asar', 'app.asar.unpacked'),
+        '/xdcs/guide.xdc'
+      )
+    /** -> the chat's guide, or null */
+    const findGuide = async (accountId: number, chatId: number) => {
+      const bundled = (bundledGuide ??= await readFile(guidePath()))
+      const ids = await this.rpc.getChatMedia(
+        accountId,
+        chatId,
+        'Webxdc',
+        null,
+        null
+      )
+      const candidates = await Promise.all(
+        ids.map(async id => {
+          const { file, fileBytes } = await this.rpc.getMessage(accountId, id)
+          return {
+            id,
+            size: fileBytes,
+            bytes: async () => (file ? readFile(file).catch(() => null) : null),
+          }
+        })
+      )
+      return pickGuide(candidates, bundled)
+    }
+
+    /** An app's tab ends: it may save, then the page takes the tag away. */
+    const endTab = async (
+      accountId: number,
+      msgId: number,
+      why: 'left' | 'window' | 'gone'
+    ) => {
+      const app = open_apps[`${accountId}.${msgId}`]
+      if (!app || app.win) {
+        return
+      }
+      await goodbye(app.contents)
+      if (why !== 'left') {
+        send('webxdc.tab-ended', accountId, msgId, why)
+      }
+      // first, so that its end is not told a second time
+      if (open_apps[`${accountId}.${msgId}`] === app) {
+        delete open_apps[`${accountId}.${msgId}`]
+      }
+      if (!app.contents.isDestroyed()) {
+        app.contents.close()
+      }
+    }
+
+    /**
+     * An app in a tab of the chat it is in. The page names the chat and the
+     * tab, never a message: which one it is, and whether this chat has such a
+     * tab at all, is worked out here. An app inside our window can draw what
+     * looks like ours, so only a chat that has such a tab gets there
+     * (contactTabs): an agent's, or an accepted one that holds a Session View
+     * or a guide. That may be a person's.
+     */
+    mainWindowIpc.handle(
+      'open-webxdc-tab',
+      async (
+        _ev,
+        accountId: number,
+        chatId: number,
+        tab: 'session' | 'guide'
+      ): Promise<{ msgId: number; ticket: string } | null> => {
+        const chat = await this.rpc.getFullChatById(accountId, chatId)
+        const members = await this.rpc.getContactsByIds(
+          accountId,
+          chat.contactIds
+        )
+        const msgId =
+          tab === 'guide'
+            ? await findGuide(accountId, chatId)
+            : await newestSessionView(
+                await this.rpc.getChatMedia(
+                  accountId,
+                  chatId,
+                  'Webxdc',
+                  null,
+                  null
+                ),
+                async id =>
+                  (await this.rpc.getWebxdcInfo(accountId, id)).name ?? null
+              )
+        const facts = tabFacts(chat, Object.values(members), {
+          hasGuide: tab === 'guide' && msgId !== null,
+          hasSessionView: tab === 'session' && msgId !== null,
+        })
+        if (msgId === null || !contactTabs(facts).includes(tab)) {
+          return null
+        }
+        const appId = `${accountId}.${msgId}`
+        const appURL = `webxdc://${appId}.webxdc`
+        const webxdcInfo = await this.rpc.getWebxdcInfo(accountId, msgId)
+        if (webxdcInfo.internetAccess) {
+          log.error('refusing a tab to an app that may reach the internet')
+          return null
+        }
+        const { displayname } = await this.rpc.batchGetConfig(accountId, [
+          'displayname',
+        ])
+        const partition = await readySession(accountId, false)
+
+        // one app, one place
+        const before = open_apps[appId]
+        if (before?.win) {
+          await goodbye(before.contents)
+          if (!before.win.isDestroyed()) {
+            before.win.destroy()
+          }
+        } else if (before) {
+          await endTab(accountId, msgId, 'left')
+        }
+
+        // webxdcCleanup finds the apps that were opened by their bounds
+        if ((await this.getLastBounds(accountId, msgId)) === null) {
+          this.setLastBounds(accountId, msgId, DEFAULT_SIZE_WEBXDC as Bounds)
+        }
+
+        const ticket = giveTicket({
+          appURL,
+          // no developer tools here: one app's yes would open them for each
+          // app of its session. Its own window has them.
+          preferences: { ...appPreferences(partition), devTools: false },
+          arrived: contents => {
+            contents.setWebRTCIPHandlingPolicy('disable_non_proxied_udp')
+            const instance = instanceOf(
+              accountId,
+              msgId,
+              webxdcInfo,
+              displayname,
+              {
+                contents,
+                win: null,
+                close: () => void endTab(accountId, msgId, 'gone'),
+              }
+            )
+            open_apps[appId] = instance
+            serve(contents, accountId, msgId, () => {
+              contents
+                .executeJavaScript('document.exitFullscreen()')
+                .catch(() => {})
+            })
+            // the app has the keys now, and the page of our window hears none
+            contents.on('before-input-event', (event, input) => {
+              const place =
+                input.type === 'keyDown'
+                  ? tabOfKey(input, platform() === 'darwin')
+                  : null
+              if (place !== null) {
+                event.preventDefault()
+                send('webxdc.tab-key', place)
+              }
+            })
+            contents.ipc.on('webxdc.fileOver', () =>
+              send('webxdc.tab-file-over')
+            )
+            contents.on('render-process-gone', (_e, details) => {
+              log.error('app in a tab: its process ended', details.reason)
+              void endTab(accountId, msgId, 'gone')
+            })
+            contents.once('destroyed', () => {
+              this.rpc.leaveWebxdcRealtime(accountId, msgId)
+              if (open_apps[appId] === instance) {
+                delete open_apps[appId]
+                // not by endTab: the page may still show the tag
+                send('webxdc.tab-ended', accountId, msgId, 'gone')
+              }
+            })
+          },
+          attached: contents => {
+            loadAppURL(contents, appURL + '/index.html')
+          },
+        })
+        return { msgId, ticket }
+      }
+    )
+
+    mainWindowIpc.handle(
+      'close-webxdc-tab',
+      (_ev, accountId: number, msgId: number) =>
+        endTab(accountId, msgId, 'left')
+    )
+
     mainWindowIpc.handle(
       'guide-webxdc',
       async (_evt, accountId: number, chatId: number, send: boolean) => {
         // the guide is a plain app message in the chat: it takes no
         // integration slot, so the other side can send it updates.
-        // after packaging all files are in asar dir, core needs real path
-        const path = join(
-          htmlDistDir().replace('app.asar', 'app.asar.unpacked'),
-          '/xdcs/guide.xdc'
-        )
-        const bundled = (bundledGuide ??= await readFile(path))
-        const find = async () => {
-          const ids = await this.rpc.getChatMedia(
-            accountId,
-            chatId,
-            'Webxdc',
-            null,
-            null
-          )
-          const candidates = await Promise.all(
-            ids.map(async id => {
-              const { file, fileBytes } = await this.rpc.getMessage(
-                accountId,
-                id
-              )
-              return {
-                id,
-                size: fileBytes,
-                bytes: async () =>
-                  file ? readFile(file).catch(() => null) : null,
-              }
-            })
-          )
-          return pickGuide(candidates, bundled)
-        }
+        const path = guidePath()
+        const find = () => findGuide(accountId, chatId)
         if (!send) {
           return find()
         }
@@ -949,8 +1164,8 @@ export default class DCWebxdc {
           // if map is already (or still) open, close it
           const key = `${accountId}.${msgId}`
           if (open_apps[key] !== undefined) {
-            open_apps[key].win.loadURL('about:blank')
-            open_apps[key].win.close()
+            open_apps[key].contents.loadURL('about:blank')
+            open_apps[key].close()
           }
           const webxdcInfo = await this.rpc.getWebxdcInfo(accountId, msgId)
           if (webxdcInfo) {
@@ -1076,7 +1291,7 @@ export default class DCWebxdc {
     const webxdcId = `${accountId}.${instanceId}`
     const instance = open_apps[webxdcId]
     if (instance) {
-      instance.win.close()
+      instance.close()
     }
     await this.removeLastBounds(accountId, instanceId)
     const appURL = `webxdc://${webxdcId}.webxdc`
@@ -1092,7 +1307,7 @@ export default class DCWebxdc {
 
   _closeAll() {
     for (const open_app of Object.values(open_apps)) {
-      open_app.win.close()
+      open_app.close()
     }
   }
 }

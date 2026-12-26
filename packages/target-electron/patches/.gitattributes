@@ -1,0 +1,2 @@
+# built by calls-webapp.sh: read calls-webapp-src.patch
+@deltachat__calls-webapp@*.patch -diff

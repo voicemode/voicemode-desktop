@@ -4,6 +4,7 @@ import React, {
   useEffect,
   useLayoutEffect,
   useCallback,
+  useMemo,
 } from 'react'
 import classNames from 'classnames'
 
@@ -18,7 +19,7 @@ import { QrReader, QrCodeScanRef } from '../QrReader'
 
 import { BackendRemote } from '../../backend-com'
 import { toSharedInvite } from '@deltachat-desktop/shared/fmInvite'
-import { withoutLogo } from '@deltachat-desktop/shared/fmLogo'
+import { cardWithCode, withoutLogo } from '@deltachat-desktop/shared/fmLogo'
 import { getLogger } from '@deltachat-desktop/shared/logger'
 
 import useContextMenu from '../../hooks/useContextMenu'
@@ -122,22 +123,26 @@ export function QrCodeShowQrInner({
   const { openDialog } = useDialog()
   const showToast = useToast()
 
-  // fm: the picture holds the link we share. The core's picture holds Delta's
-  // address, so when the link is ours we have a plain code of it drawn instead
+  // fm: the picture holds the link we share. The core's card holds Delta's
+  // address, so when the link is ours a code of it is drawn, and laid in the card
   const shared = toSharedInvite(qrCode)
-  const [sharedSVG, setSharedSVG] = useState<string | undefined>(undefined)
+  const [drawn, setDrawn] = useState<{ link: string; svg: string }>()
   useEffect(() => {
     if (shared === qrCode) return
     let gone = false
     BackendRemote.rpc
       .createQrSvg(shared)
-      .then(svg => !gone && setSharedSVG(withoutLogo(svg)))
+      .then(svg => !gone && setDrawn({ link: shared, svg: withoutLogo(svg) }))
       .catch(error => log.error('no picture of our invite link', error))
     return () => {
       gone = true
     }
   }, [shared, qrCode])
-  const qrCodeSVG = shared === qrCode ? coreSVG : sharedSVG
+  const qrCodeSVG = useMemo(() => {
+    if (shared === qrCode || !coreSVG) return coreSVG
+    if (drawn?.link !== shared) return undefined
+    return cardWithCode(coreSVG, drawn.svg) ?? drawn.svg
+  }, [shared, qrCode, coreSVG, drawn])
 
   const onCopy = () => {
     // Pop up confirmation dialog when clicked instead of copying the link directly

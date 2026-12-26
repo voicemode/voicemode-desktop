@@ -76,6 +76,19 @@ describe('/shared/fmAppName', () => {
     )
     expect(bad).to.deep.equal([])
   })
+  it('the About row and title give the whole name, in every locale', () => {
+    const about = files.flatMap(f =>
+      entries(read(f))
+        .filter(e => e.key === 'global_menu_help_about_desktop')
+        .map(e => `${f}: ${e.text}`)
+    )
+    expect(about.length).to.be.greaterThan(30)
+    // one locale says "About" alone
+    const named = about.filter(line => line.includes('VoiceMode'))
+    expect(named.length).to.be.greaterThan(30)
+    const short = named.filter(line => !line.includes('VoiceMode Desktop'))
+    expect(short).to.deep.equal([])
+  })
   it('the core crash box names no Delta Chat', () => {
     const src = readFileSync(
       new URL(

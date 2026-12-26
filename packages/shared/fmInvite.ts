@@ -9,9 +9,9 @@ export const fmInviteScheme = 'dev.voicemode.app.deeplink'
 export const fmInviteAddress = 'https://i.voicemode.dev/#'
 const CORE_ADDRESS = 'https://i.delta.chat/#'
 
-/** Off until the page answers at our address: a shared link that opens nothing
- * is worse than Delta Chat's page. */
-const SHARE_OURS: boolean = false
+/** On since the page answers at our address. A person without the app lands
+ * on Delta Chat's page otherwise, and gets their app. */
+const SHARE_OURS: boolean = true
 
 // a browser may hand the page's button on with its # as %23
 const OURS =

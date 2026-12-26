@@ -8,7 +8,7 @@ This document describes how Webxdc (In-chat) apps are integrated and executed wi
 
 ## Architecture
 
-```
+```text
 ┌─────────────────────────────────────────────────────────────────┐
 │               Delta Chat Desktop (Main Process)                 │
 ├─────────────────────────────────────────────────────────────────┤
@@ -58,7 +58,7 @@ This document describes how Webxdc (In-chat) apps are integrated and executed wi
 
 A custom Electron protocol that serves Webxdc app content:
 
-```
+```text
 webxdc://{accountId}.{messageId}.webxdc/
 
 └── webxdc.js                    # API initialization script
@@ -129,6 +129,17 @@ The actual Webxdc app runs in a sandboxed environment:
 - Real-time data via dedicated IPC channels
 - File operations through IPC bridges
 
+### 6. An App in a Tab ([src/deltachat/webxdc-tab.ts](/packages/target-electron/src/deltachat/webxdc-tab.ts))
+
+In a chat with an agent, its Session View and the guide also run in a tab over the messages, in a `<webview>` tag of the main window. The tag is part of the page, so our menus and dialogs lie over the app. Everything else about the app is as in a window of its own: the same session, preferences, preload and handlers.
+
+- **Only by ticket:** the page asks for a chat's tab, never for a message. The main process finds the message, checks that the chat has such a tab (an agent's, or an accepted chat that holds a Session View or a guide, which may be a person's), and gives a ticket for one tag, once. Every other tag is refused.
+- **Nothing from the page counts:** the main process writes all preferences itself and loads the app itself. A tag that is sent to another address is ended.
+- **No developer tools** in a tab. The app's own window has them.
+- **One app, one place:** opened in its own window, an app leaves its tab, and the other way round.
+- **A file dragged over it is not the app's:** the tag lets the pointer through while a file is over the window, so the message box takes the drop (`letFilesThrough` in the frontend's `appInTab.ts`). A file that comes into the window over the app itself is told of by the preload. In its own window an app takes files as before.
+- **An app may save before it goes:** the page asks the main process to end the tab, and takes the tag away after that.
+
 ## Bootstrap Sequence
 
 1. **App Launch**: User clicks on Webxdc message
@@ -172,7 +183,7 @@ const CSP =
 
 ## Real-time Communication
 
-WebRTC is disabled by setting `WebRTCIPHandlingPolicy` to `disable_non_proxied_udp` for each BrowserWindow. This should force any WebRTC request to use the dummy proxy provided in [webxdc.ts](../packages/target-electron/src/deltachat/webxdc.ts#L123) (see comments [here](../packages/target-electron/src/deltachat/webxdc.ts#L325))
+WebRTC is disabled by setting `WebRTCIPHandlingPolicy` to `disable_non_proxied_udp` for each BrowserWindow. This should force any WebRTC request to use the dummy proxy provided in [webxdc.ts](../packages/target-electron/src/deltachat/webxdc.ts#L123) (see [the comments in webxdc.ts](../packages/target-electron/src/deltachat/webxdc.ts#L325))
 
 Webxdc apps can communicate in real-time through:
 

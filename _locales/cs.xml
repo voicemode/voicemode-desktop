@@ -990,7 +990,7 @@
     <string name="delta_chat_homepage">Domovská stránka Delta Chat</string>
     <string name="contribute">Přispět</string>
     <string name="global_menu_help_report_desktop">Nahlásit problém</string>
-    <string name="global_menu_help_about_desktop">O aplikaci VoiceMode</string>
+    <string name="global_menu_help_about_desktop">O aplikaci VoiceMode Desktop</string>
     <string name="global_menu_file_open_desktop">Otevřít VoiceMode</string>
     <string name="global_menu_minimize_to_tray">Minimalizovat</string>
     <string name="no_chat_selected_suggestion_desktop">Vybrat chat nebo vytvořit nový</string>

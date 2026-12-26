@@ -12,6 +12,8 @@ declare global {
     __addAndSelectAccount: () => Promise<void | number>
     readonly __selectedAccountId: number | undefined
     __selectedChatId: number | undefined
+    /** fm: another tab is over the selected chat, its messages aren't seen */
+    __chatCovered: boolean | undefined
     __screen: Screens
     __settingsOpened: boolean
     __keybindingsDialogOpened: boolean

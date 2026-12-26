@@ -134,6 +134,18 @@ export interface Runtime {
     send: boolean
   ): Promise<number | null>
   /**
+   * fm: the chat's newest Session View, or its guide, for a tab over the chat.
+   * @returns its message id and the ticket for the tag (the word for its
+   * `partition`), or null: there is none, or this chat has no such tab
+   */
+  openWebxdcTab(
+    accountId: number,
+    chatId: number,
+    tab: 'session' | 'guide'
+  ): Promise<{ msgId: number; ticket: string } | null>
+  /** fm: lets the app in a tab save and end. Only then is its tag taken away. */
+  closeWebxdcTab(accountId: number, msgId: number): Promise<void>
+  /**
    * fm: one step of "Set up your agent" (shared/agentSetup.ts).
    * @param voice with the voice models, or without
    */
@@ -254,6 +266,16 @@ export interface Runtime {
         account?: number
       ) => void)
     | undefined
+  /** fm: an app in a tab ended, and not by the page: it was opened in a window
+   * of its own, or it is gone */
+  onWebxdcTabEnded:
+    | ((accountId: number, msgId: number, why: 'window' | 'gone') => void)
+    | undefined
+  /** fm: Command and a number were pressed in an app in a tab: the place in
+   * the row of tabs, from 0 */
+  onWebxdcTabKey: ((place: number) => void) | undefined
+  /** fm: a file is dragged over an app in a tab, which came into the window there */
+  onWebxdcTabFileOver: (() => void) | undefined
   onResumeFromSleep: (() => void) | undefined
   onToggleNotifications: (() => void) | undefined
 

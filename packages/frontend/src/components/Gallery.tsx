@@ -18,6 +18,10 @@ import {
   WebxdcAttachment,
 } from './attachment/galleryAttachment'
 import { getLogger } from '@deltachat-desktop/shared/logger'
+import {
+  MEDIA_TABS,
+  type MediaTabKey,
+} from '@deltachat-desktop/shared/contactTabs'
 import { BackendRemote, onDCEvent, Type } from '../backend-com'
 import { selectedAccountId } from '../ScreenController'
 import { DesktopSettingsStoreInstance } from '../stores/settings'
@@ -36,8 +40,6 @@ import type { DesktopSettingsType } from '@deltachat-desktop/shared/shared-types
 import { useTranslationWritingDirection } from '../hooks/useTranslationFunction'
 
 const log = getLogger('renderer/Gallery')
-
-type MediaTabKey = 'webxdc_apps' | 'gallery' | 'audio' | 'files'
 
 type GalleryElement = (
   props: GalleryAttachmentElementProps & {
@@ -124,9 +126,9 @@ export default class Gallery extends Component<
     super(props)
 
     this.state = {
-      currentTab: 'webxdc_apps',
-      msgTypes: MediaTabs.webxdc_apps.values,
-      element: WebxdcAttachment,
+      currentTab: MEDIA_TABS[0],
+      msgTypes: MediaTabs[MEDIA_TABS[0]].values,
+      element: MediaTabs[MEDIA_TABS[0]].element,
       mediaMessageIds: [],
       mediaLoadResult: {},
       loading: true,
@@ -140,9 +142,9 @@ export default class Gallery extends Component<
 
   reset() {
     this.setState({
-      currentTab: 'webxdc_apps',
-      msgTypes: MediaTabs.webxdc_apps.values,
-      element: WebxdcAttachment,
+      currentTab: MEDIA_TABS[0],
+      msgTypes: MediaTabs[MEDIA_TABS[0]].values,
+      element: MediaTabs[MEDIA_TABS[0]].element,
       mediaMessageIds: [],
       mediaLoadResult: {},
       loading: true,
@@ -203,7 +205,7 @@ export default class Gallery extends Component<
     if (this.props.chatId !== prevProps.chatId) {
       // reset
       this.reset()
-      this.onSelect('webxdc_apps')
+      this.onSelect(MEDIA_TABS[0])
     }
   }
 
@@ -320,8 +322,8 @@ export default class Gallery extends Component<
             wrapperElementRef={this.tabListRef}
             direction='horizontal'
           >
-            {Object.keys(MediaTabs).map(realId => {
-              const tabId = realId as MediaTabKey
+            {/* fm: the iPhone's order, not the order of the object above */}
+            {MEDIA_TABS.map(tabId => {
               return (
                 <li key={tabId}>
                   <GalleryTab

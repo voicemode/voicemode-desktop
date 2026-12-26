@@ -11,31 +11,47 @@ import {
 } from '../../Dialog'
 import { DeltaInput } from '../../Login-Styles'
 import { BackendRemote } from '../../../backend-com'
-import { keepFirstFriend } from '../../../backend/firstFriend'
+import { getChatInfoByEmail } from '../../../backend/chat'
+import {
+  acceptOnOtherDevices,
+  keepFirstFriend,
+} from '../../../backend/firstFriend'
 import { selectedAccountId } from '../../../ScreenController'
 import useChat from '../../../hooks/chat/useChat'
 import useTranslationFunction from '../../../hooks/useTranslationFunction'
 
+import AgentSteps from './AgentSteps'
+
 import styles from './styles.module.scss'
 
 import type {
-  AgentConnectAction,
   AgentConnectResult,
   AgentConnectState,
 } from '@deltachat-desktop/shared/agentSetup.js'
 
-type Shown = Exclude<AgentConnectState, 'join' | 'opened'> | 'busy'
+type Shown =
+  | Exclude<
+      AgentConnectState,
+      'join' | 'opened' | 'idle' | 'starting' | 'hears'
+    >
+  | 'busy'
 
 const LINES = {
   none: 'agent_connect_name',
   ask: 'agent_connect_ask',
   here: 'agent_connect_here',
   busy: 'agent_connect_busy',
-  ring: 'agent_connect_ring',
-  write: 'agent_connect_write',
   late: 'agent_connect_late',
   failed: 'agent_connect_failed',
-} as const satisfies Record<Shown, string>
+} as const satisfies Record<Exclude<Shown, 'ring' | 'write'>, string>
+
+/** Whether this profile met the agent on this Mac already */
+async function met(accountId: number, address: string): Promise<boolean> {
+  const { chatId } = await getChatInfoByEmail(accountId, address)
+  if (chatId === null) return false
+  // it can't, until both sides have met
+  return (await BackendRemote.rpc.getFullChatById(accountId, chatId)).canSend
+}
 
 /** the connection that is being made: it goes on when its page is closed */
 let underWay: Promise<AgentConnectResult> | null = null
@@ -63,10 +79,13 @@ export default function ConnectAgent({ onClose, connected, reopen }: Props) {
     (connected?.state as Shown | undefined) ?? null
   )
   const [text, setText] = useState(connected?.text ?? '')
-  const [name, setName] = useState('Operator')
+  const [name, setName] = useState(connected?.name ?? 'Operator')
+  /** an agent that is here already: it may become the Operator, or just has */
+  const [offer, setOffer] = useState<'ask' | 'done' | null>(null)
 
-  const show = ({ state, text }: AgentConnectResult) => {
+  const show = ({ state, text, name }: AgentConnectResult) => {
     setText(text)
+    if (name) setName(name)
     setState(state as Shown)
   }
   useEffect(() => {
@@ -75,15 +94,23 @@ export default function ConnectAgent({ onClose, connected, reopen }: Props) {
       setState('busy')
       underWay.then(show)
     } else if (!connected) {
-      runtime.agentConnect('look', '').then(({ state, text }) => {
-        setState(state === 'here' || state === 'ask' ? state : 'none')
-        setText(text)
-      })
+      runtime
+        .agentConnect('look', '')
+        .then(async ({ state, text, ask, bot }) => {
+          setText(text)
+          setOffer(state === 'here' && ask ? 'ask' : null)
+          if (bot && (await met(accountId, bot.address).catch(() => false))) {
+            setName(text)
+            setState(bot.voice ? 'ring' : 'write')
+          } else {
+            setState(state === 'here' || state === 'ask' ? state : 'none')
+          }
+        })
     }
     return () => {
       pages--
     }
-  }, [connected])
+  }, [accountId, connected])
 
   const connect = async (): Promise<AgentConnectResult> => {
     const invite = await runtime.agentConnect('invite', name.trim())
@@ -92,13 +119,14 @@ export default function ConnectAgent({ onClose, connected, reopen }: Props) {
     const answer = await runtime.agentConnect('finish', '')
     if (answer.state === 'ring' || answer.state === 'write') {
       selectChat(accountId, chatId)
+      await acceptOnOtherDevices(accountId, chatId)
       // an agent of one's own: the card above the chats has done its work
       await keepFirstFriend(accountId, null)
     } else {
       // the card says so, too, for whoever closes this page
       await keepFirstFriend(accountId, `late:${invite.name || name.trim()}`)
     }
-    return answer
+    return { ...answer, name: invite.name || name.trim() }
   }
   const onConnect = async () => {
     setState('busy')
@@ -114,21 +142,27 @@ export default function ConnectAgent({ onClose, connected, reopen }: Props) {
     if (pages === 0) reopen(answer)
   }
   const onYes = async () => {
-    await runtime.agentConnect('operator', '')
-    setState('none')
+    const answer = await runtime.agentConnect('operator', '')
+    if (answer.state === 'here') setOffer('done')
+    // one that is connected stays on its steps
+    if (answer.state !== 'here' || state === 'here') show(answer)
   }
   const onNo = () => {
     setName('Claude')
     setState('none')
   }
-  const open = async (action: AgentConnectAction) => {
-    const { state, text } = await runtime.agentConnect(action, '')
-    if (state !== 'failed') return
-    setText(text)
-    setState('failed')
+  if (state === 'ring' || state === 'write') {
+    return (
+      <AgentSteps
+        name={name}
+        voice={state === 'ring'}
+        offer={offer}
+        onYes={onYes}
+        onFailed={show}
+        onClose={onClose}
+      />
+    )
   }
-
-  const joined = state === 'ring' || state === 'write'
   return (
     <>
       <DialogBody>
@@ -149,7 +183,13 @@ export default function ConnectAgent({ onClose, connected, reopen }: Props) {
           {state === 'failed' && text && (
             <pre className={styles.plan}>{text}</pre>
           )}
-          {joined && <p>{tx('agent_connect_start_hint')}</p>}
+          {state === 'here' && offer && (
+            <p data-testid='agent-connect-offer'>
+              {offer === 'ask'
+                ? tx('agent_connect_offer')
+                : tx('agent_connect_offer_done')}
+            </p>
+          )}
         </DialogContent>
       </DialogBody>
       <DialogFooter>
@@ -159,13 +199,19 @@ export default function ConnectAgent({ onClose, connected, reopen }: Props) {
               <FooterActionButton onClick={onNo}>
                 {tx('agent_connect_ask_no')}
               </FooterActionButton>
-              <FooterActionButton onClick={onYes}>
+              <FooterActionButton styling='primary' onClick={onYes}>
                 {tx('agent_connect_ask_yes')}
               </FooterActionButton>
             </>
           )}
+          {state === 'here' && offer === 'ask' && (
+            <FooterActionButton onClick={onYes}>
+              {tx('agent_connect_ask_yes')}
+            </FooterActionButton>
+          )}
           {(state === 'none' || state === 'here') && (
             <FooterActionButton
+              styling='primary'
               onClick={onConnect}
               disabled={state === 'none' && !name.trim()}
             >
@@ -173,22 +219,9 @@ export default function ConnectAgent({ onClose, connected, reopen }: Props) {
             </FooterActionButton>
           )}
           {(state === 'late' || state === 'failed') && (
-            <FooterActionButton onClick={onConnect}>
+            <FooterActionButton styling='primary' onClick={onConnect}>
               {tx('agent_connect_again')}
             </FooterActionButton>
-          )}
-          {joined && (
-            <>
-              <FooterActionButton onClick={() => open('sign-in')}>
-                {tx('agent_connect_sign_in')}
-              </FooterActionButton>
-              <FooterActionButton onClick={() => open('start')}>
-                {tx('agent_connect_start')}
-              </FooterActionButton>
-              <FooterActionButton onClick={onClose}>
-                {tx('ok')}
-              </FooterActionButton>
-            </>
           )}
         </FooterActions>
       </DialogFooter>

@@ -25,6 +25,8 @@ export const INVOKE_CHANNELS = Object.freeze([
   'get-desktop-settings',
   'getLocaleData',
   'guide-webxdc',
+  'open-webxdc-tab',
+  'close-webxdc-tab',
   'agent-setup',
   'agent-connect',
   'notifications.clear',
@@ -89,5 +91,8 @@ export const RECEIVE_CHANNELS = Object.freeze([
   'showSettingsDialog',
   'theme-update',
   'webxdc.sendToChat',
+  'webxdc.tab-ended',
+  'webxdc.tab-file-over',
+  'webxdc.tab-key',
 ] as const)
 export type ReceiveChannel = (typeof RECEIVE_CHANNELS)[number]

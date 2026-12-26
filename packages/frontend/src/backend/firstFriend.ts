@@ -3,10 +3,13 @@ import {
   firstFriendKey,
   pickFirstFriendInvite,
 } from '@deltachat-desktop/shared/fmFirstFriend'
+import { getLogger } from '@deltachat-desktop/shared/logger'
 
 import { BackendRemote, onDCEvent } from '../backend-com'
 
 import type { FirstFriendKept } from '@deltachat-desktop/shared/fmFirstFriend'
+
+const log = getLogger('renderer/firstFriend')
 
 const INVITE_MS = 3_000
 const JOIN_MS = 30_000
@@ -27,10 +30,34 @@ export async function keepFirstFriend(
   changes.dispatchEvent(new Event('change'))
 }
 
+/** Session Kit is on this Mac, so the card asks for the next press. Whoever
+ * removed the card does not get it back. */
+export async function firstFriendInstalled(accountId: number): Promise<void> {
+  const kept = await getFirstFriend(accountId)
+  if (kept === 'new' || kept === 'called') {
+    await keepFirstFriend(accountId, 'installed')
+  }
+}
+
 /** Returns the function that stops it. */
 export function onFirstFriendChange(callback: () => void): () => void {
   changes.addEventListener('change', callback)
   return () => changes.removeEventListener('change', callback)
+}
+
+/**
+ * fm: who joins an invite accepts that chat on this device alone. On the
+ * profile's other devices the one they met stands as a request, and a request
+ * has no call button. The core tells them of an accept, so say it once more
+ * when the two have met; a chat that has met nobody would show there blank.
+ */
+export async function acceptOnOtherDevices(
+  accountId: number,
+  chatId: number
+): Promise<void> {
+  await BackendRemote.rpc
+    .acceptChat(accountId, chatId)
+    .catch(error => log.warn('acceptChat failed', error))
 }
 
 async function askForInvite(accountId: number): Promise<string> {
@@ -67,11 +94,17 @@ export async function joinFirstFriend(
     const read = () => BackendRemote.rpc.getFullChatById(accountId, chatId)
     const { canSend, contactIds } = await read()
     // they met before, by the site's button or an earlier press
-    if (canSend) return chatId
-    for (const end = Date.now() + JOIN_MS; Date.now() < end; await wait(250)) {
-      if (contactIds.some(id => joined.has(id))) return chatId
+    let met = canSend
+    for (
+      const end = Date.now() + JOIN_MS;
+      !met && Date.now() < end;
+      await wait(250)
+    ) {
+      met = contactIds.some(id => joined.has(id))
     }
-    return (await read()).canSend ? chatId : null
+    if (!met && !(await read()).canSend) return null
+    await acceptOnOtherDevices(accountId, chatId)
+    return chatId
   } finally {
     off()
   }

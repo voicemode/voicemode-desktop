@@ -140,6 +140,11 @@ class ElectronRuntime implements Runtime {
   setDropListener(onDrop: DropListener | null) {
     this.onDrop = onDrop
   }
+  onWebxdcTabEnded:
+    | ((accountId: number, msgId: number, why: 'window' | 'gone') => void)
+    | undefined
+  onWebxdcTabKey: ((place: number) => void) | undefined
+  onWebxdcTabFileOver: (() => void) | undefined
   onResumeFromSleep: (() => void) | undefined
   onWebxdcSendToChat:
     | ((
@@ -241,6 +246,16 @@ class ElectronRuntime implements Runtime {
     send: boolean
   ): Promise<number | null> {
     return ipcBackend.invoke('guide-webxdc', accountId, chatId, send)
+  }
+  openWebxdcTab(
+    accountId: number,
+    chatId: number,
+    tab: 'session' | 'guide'
+  ): Promise<{ msgId: number; ticket: string } | null> {
+    return ipcBackend.invoke('open-webxdc-tab', accountId, chatId, tab)
+  }
+  closeWebxdcTab(accountId: number, msgId: number): Promise<void> {
+    return ipcBackend.invoke('close-webxdc-tab', accountId, msgId)
   }
   agentSetup(
     action: AgentSetupAction,
@@ -494,6 +509,15 @@ class ElectronRuntime implements Runtime {
         account?: number
       ) => this.onWebxdcSendToChat?.(file, text, account)
     )
+    ipcBackend.on(
+      'webxdc.tab-ended',
+      (accountId: number, msgId: number, why: 'window' | 'gone') =>
+        this.onWebxdcTabEnded?.(accountId, msgId, why)
+    )
+    ipcBackend.on('webxdc.tab-key', (place: number) =>
+      this.onWebxdcTabKey?.(place)
+    )
+    ipcBackend.on('webxdc.tab-file-over', () => this.onWebxdcTabFileOver?.())
     ipcBackend.on('onResumeFromSleep', () => this.onResumeFromSleep?.())
 
     document.body.addEventListener('drop', async e => {

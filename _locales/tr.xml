@@ -1013,7 +1013,7 @@
     <string name="delta_chat_homepage">Delta Chat Ana Sayfası</string>
     <string name="contribute">Katkıda Bulunun</string>
     <string name="global_menu_help_report_desktop">Bir Sorun Raporla</string>
-    <string name="global_menu_help_about_desktop">VoiceMode hakkında</string>
+    <string name="global_menu_help_about_desktop">VoiceMode Desktop hakkında</string>
     <string name="global_menu_file_open_desktop">VoiceMode\'i Aç</string>
     <string name="global_menu_minimize_to_tray">Küçült</string>
     <string name="no_account_selected">Bir profil seçin ya da yeni bir profil oluşturun</string>

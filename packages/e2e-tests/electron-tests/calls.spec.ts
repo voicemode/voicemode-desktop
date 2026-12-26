@@ -126,6 +126,40 @@ test('answering connects both parties with audio', { tag: RELAY }, async () => {
   }
 })
 
+/** How many cameras a call window holds open: 0 or 1. */
+async function openCameras(callWindow: Page): Promise<number> {
+  return callWindow.evaluate(() => {
+    // the last picture is one's own, the first is the other side's
+    const own = [...document.querySelectorAll('video')].at(-1)
+    const stream = own?.srcObject as MediaStream | null | undefined
+    const tracks = stream?.getVideoTracks() ?? []
+    return tracks.filter(track => track.readyState === 'live').length
+  })
+}
+
+test(
+  'an audio call opens the camera only while its button is on',
+  { tag: RELAY },
+  async () => {
+    expect(await openCameras(bobCall)).toBe(0)
+    expect(await openCameras(aliceCall)).toBe(0)
+
+    for (const [one, other] of [
+      [bobCall, aliceCall],
+      [aliceCall, bobCall],
+    ]) {
+      const picture = other.locator('video').first()
+      await one.getByRole('button', { name: 'Start camera' }).click()
+      await expect.poll(() => openCameras(one)).toBe(1)
+      await expect(picture).toBeVisible()
+
+      await one.getByRole('button', { name: 'Stop camera' }).click()
+      await expect.poll(() => openCameras(one)).toBe(0)
+      await expect(picture).toBeHidden()
+    }
+  }
+)
+
 test('hanging up ends the call for both parties', { tag: RELAY }, async () => {
   // The button closes its window synchronously, so the click can fail
   // with "Target page closed" before Playwright has finished it.
